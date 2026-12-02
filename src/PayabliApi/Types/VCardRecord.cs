@@ -36,7 +36,7 @@ public record VCardRecord : IJsonOnDeserialized
     public string? Cvc { get; set; }
 
     /// <summary>
-    /// Expiration date in format YYYY-MM-DD. The minimum time to expire is 3 months, maximum is 3 years. If not provided, the default is 6 months.
+    /// Expiration date in format YYYY-MM-DD.
     /// </summary>
     [JsonPropertyName("expirationDate")]
     public string? ExpirationDate { get; set; }

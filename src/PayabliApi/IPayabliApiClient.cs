@@ -20,6 +20,7 @@ public partial interface IPayabliApiClient
     public INotificationlogsClient Notificationlogs { get; }
     public IDeviceClient Device { get; }
     public ITaptopayClient Taptopay { get; }
+    public IDeviceOrderClient DeviceOrder { get; }
     public ICloudClient Cloud { get; }
     public ILineItemClient LineItem { get; }
     public IBusinessesClient Businesses { get; }

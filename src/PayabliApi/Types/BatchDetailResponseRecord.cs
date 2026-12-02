@@ -83,8 +83,11 @@ public record BatchDetailResponseRecord : IJsonOnDeserialized
     [JsonPropertyName("BatchStatus")]
     public required int BatchStatus { get; set; }
 
+    /// <summary>
+    /// The date the transaction's funds were deposited. For a payment that was held and then released, this is the deposit date of the batch it's funded in, not its original batch. The payment's `BatchNumber` doesn't change. While a payment is held, `DepositDate` is `null`. See [Held and released payments](/guides/pay-in-batches-funding-overview#held-and-released-payments).
+    /// </summary>
     [JsonPropertyName("DepositDate")]
-    public required DateTime DepositDate { get; set; }
+    public DateTime? DepositDate { get; set; }
 
     [JsonPropertyName("ExpectedDepositDate")]
     public required DateTime ExpectedDepositDate { get; set; }

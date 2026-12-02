@@ -64,7 +64,7 @@ public class ListDevicesTest : BaseMockServerTest
                     .WithPath("/Query/devices/8cfec329267")
                     .WithParam("fromRecord", "0")
                     .WithParam("limitRecord", "20")
-                    .WithParam("sortBy", "desc(createdAt)")
+                    .WithParam("sortBy", "desc(createdDate)")
                     .WithHeader("Authorization", "*")
                     .WithHeader("requestToken", "*", WireMock.Matchers.MatchBehaviour.RejectOnMatch)
                     .UsingGet()
@@ -82,7 +82,7 @@ public class ListDevicesTest : BaseMockServerTest
             {
                 FromRecord = 0,
                 LimitRecord = 20,
-                SortBy = "desc(createdAt)",
+                SortBy = "desc(createdDate)",
             }
         );
         JsonAssert.AreEqual(response, mockResponse);

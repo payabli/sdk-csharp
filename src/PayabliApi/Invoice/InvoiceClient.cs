@@ -1467,6 +1467,30 @@ public partial class InvoiceClient : IInvoiceClient
                                 Headers = ResponseHeaders.FromHttpResponseMessage(response.Raw),
                             }
                         );
+                    case 403:
+                        throw new ForbiddenError(
+                            JsonUtils.Deserialize<object>(responseBody),
+                            rawResponse: new PayabliApi.RawResponse()
+                            {
+                                StatusCode = response.Raw.StatusCode,
+                                Url =
+                                    response.Raw.RequestMessage?.RequestUri
+                                    ?? new Uri("about:blank"),
+                                Headers = ResponseHeaders.FromHttpResponseMessage(response.Raw),
+                            }
+                        );
+                    case 429:
+                        throw new TooManyRequestsError(
+                            JsonUtils.Deserialize<PayabliErrorBody>(responseBody),
+                            rawResponse: new PayabliApi.RawResponse()
+                            {
+                                StatusCode = response.Raw.StatusCode,
+                                Url =
+                                    response.Raw.RequestMessage?.RequestUri
+                                    ?? new Uri("about:blank"),
+                                Headers = ResponseHeaders.FromHttpResponseMessage(response.Raw),
+                            }
+                        );
                     case 500:
                         throw new InternalServerError(
                             JsonUtils.Deserialize<object>(responseBody),
@@ -1917,6 +1941,13 @@ public partial class InvoiceClient : IInvoiceClient
 
     /// <summary>
     /// Sends an invoice from an entrypoint via email.
+    ///
+    /// Requires a token with the `invoices_update` permission. A token
+    /// without it gets `403 Forbidden` with an empty response body.
+    ///
+    /// An invoice can be sent up to 5 times in 24 hours, counted from the
+    /// first send. Only sends that go out count toward the limit. Further
+    /// sends return `429 Too Many Requests` until the 24-hour window ends.
     /// </summary>
     /// <example><code>
     /// await client.Invoice.SendInvoiceAsync(

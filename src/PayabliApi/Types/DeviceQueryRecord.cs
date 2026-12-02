@@ -4,6 +4,10 @@ using PayabliApi.Core;
 
 namespace PayabliApi;
 
+/// <summary>
+/// One device in a device list. Dates are returned in the caller's time
+/// zone.
+/// </summary>
 [Serializable]
 public record DeviceQueryRecord : IJsonOnDeserialized
 {
@@ -60,22 +64,36 @@ public record DeviceQueryRecord : IJsonOnDeserialized
     public string? AppVersion { get; set; }
 
     /// <summary>
-    /// Version of Android running on the device.
+    /// Version of the operating system running on the device.
     /// </summary>
     [JsonPropertyName("osVersion")]
     public string? OsVersion { get; set; }
 
     /// <summary>
-    /// Type of device.
+    /// Type of device, as an integer.
+    ///
+    /// - `0`: `None`
+    /// - `1`: `SemiIntegrated`
+    /// - `2`: `Standalone`
+    /// - `3`: `Softpos`
     /// </summary>
     [JsonPropertyName("deviceType")]
     public int? DeviceType { get; set; }
 
     /// <summary>
-    /// Lifecycle status of the device, as an integer. A value of `1` means the
-    /// device is active. This field doesn't show whether the device is running
-    /// a command. To check whether the device can accept a transaction now,
-    /// use `operationalStatus`.
+    /// Lifecycle status of the device, as an integer.
+    ///
+    /// - `0`: Inactive
+    /// - `1`: Active. The device is registered to the paypoint and eligible to
+    ///   process transactions.
+    /// - `2`: Pending
+    /// - `3`: Superseded. A newer install replaced the device.
+    /// - `4`: Unregistering
+    /// - `5`: Unregistered
+    ///
+    /// An active device can be `online`, `busy`, or `offline`. This field
+    /// doesn't show whether the device can accept a transaction now. To check
+    /// that, use `operationalStatus`.
     /// </summary>
     [JsonPropertyName("deviceStatus")]
     public int? DeviceStatus { get; set; }
@@ -84,14 +102,16 @@ public record DeviceQueryRecord : IJsonOnDeserialized
     /// Shows whether the device can accept a transaction now. The value
     /// reflects the device's state when you send the query.
     ///
-    /// - `online`: The device is active and isn't running a command. It can
-    ///   accept a transaction.
+    /// - `online`: The device is active, connected, and reachable. It isn't
+    ///   running a command and can accept a transaction.
     /// - `busy`: The device is running a command that's pending, dispatched,
     ///   or processing, and the command hasn't expired. A new transaction sent
     ///   to the device fails with error `E7069` (Device busy). Wait for the
     ///   command to finish or expire, then query the device again.
-    /// - `offline`: The device isn't active, so it can't accept transactions.
-    ///   Its lifecycle status (`deviceStatus`) isn't active.
+    /// - `offline`: The device isn't reachable, so it can't accept
+    ///   transactions. Either the device isn't active, or it's active
+    ///   (`deviceStatus` of `1`) but disconnected or sleeping and has stopped
+    ///   communicating with Payabli.
     ///
     /// Check this field before you send a transaction to a device.
     /// </summary>
@@ -99,7 +119,11 @@ public record DeviceQueryRecord : IJsonOnDeserialized
     public required DeviceQueryRecordOperationalStatus OperationalStatus { get; set; }
 
     /// <summary>
-    /// Operating system of the device.
+    /// Operating system of the device, as an integer.
+    ///
+    /// - `0`: None
+    /// - `1`: iOS
+    /// - `2`: Android
     /// </summary>
     [JsonPropertyName("deviceOs")]
     public int? DeviceOs { get; set; }
@@ -201,13 +225,13 @@ public record DeviceQueryRecord : IJsonOnDeserialized
     public string? ParentOrgLogo { get; set; }
 
     /// <summary>
-    /// Total number of transactions processed by this device.
+    /// Total number of approved transactions processed by this device.
     /// </summary>
     [JsonPropertyName("transactionCount")]
     public required int TransactionCount { get; set; }
 
     /// <summary>
-    /// Total volume processed by this device, as the sum of net transaction amounts.
+    /// Total volume processed by this device, as the sum of net amounts of approved transactions.
     /// </summary>
     [JsonPropertyName("volumeProcessed")]
     public required double VolumeProcessed { get; set; }

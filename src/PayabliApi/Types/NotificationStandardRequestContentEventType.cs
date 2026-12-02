@@ -136,6 +136,17 @@ public readonly record struct NotificationStandardRequestContentEventType : IStr
         Values.Nocreceived
     );
 
+    public static readonly NotificationStandardRequestContentEventType Deviceorderplaced = new(
+        Values.Deviceorderplaced
+    );
+
+    public static readonly NotificationStandardRequestContentEventType Deviceorderpaid = new(
+        Values.Deviceorderpaid
+    );
+
+    public static readonly NotificationStandardRequestContentEventType Deviceorderstatuschanged =
+        new(Values.Deviceorderstatuschanged);
+
     public static readonly NotificationStandardRequestContentEventType PayoutTransactionVoidedcancelled =
         new(Values.PayoutTransactionVoidedcancelled);
 
@@ -589,6 +600,12 @@ public readonly record struct NotificationStandardRequestContentEventType : IStr
         public const string Savedmethodupdated = "savedmethodupdated";
 
         public const string Nocreceived = "nocreceived";
+
+        public const string Deviceorderplaced = "deviceorderplaced";
+
+        public const string Deviceorderpaid = "deviceorderpaid";
+
+        public const string Deviceorderstatuschanged = "deviceorderstatuschanged";
 
         public const string PayoutTransactionVoidedcancelled = "payout_transaction_voidedcancelled";
 

@@ -104,7 +104,7 @@ public partial interface IQueryClient
     );
 
     /// <summary>
-    /// Returns a list of cloud and AXIUM devices for a single paypoint. Use filters to limit results. Include the `exportFormat` query parameter to return the results as a file instead of a JSON response.
+    /// Returns a list of cloud and AXIUM devices for a single paypoint. Use filters to limit results. Include the `exportFormat` query parameter to return the results as a file instead of a JSON response. This endpoint requires the `pos_read` permission.
     /// </summary>
     WithRawResponseTask<QueryDeviceResponse> ListDevicesAsync(
         string entry,
@@ -114,11 +114,35 @@ public partial interface IQueryClient
     );
 
     /// <summary>
-    /// Returns a list of cloud and AXIUM devices for a single organization. Use filters to limit results. Include the `exportFormat` query parameter to return the results as a file instead of a JSON response.
+    /// Returns a list of cloud and AXIUM devices for a single organization. Use filters to limit results. Include the `exportFormat` query parameter to return the results as a file instead of a JSON response. This endpoint requires the `pos_read` permission.
     /// </summary>
     WithRawResponseTask<QueryDeviceResponse> ListDevicesOrgAsync(
         int orgId,
         ListDevicesOrgRequest request,
+        RequestOptions? options = null,
+        CancellationToken cancellationToken = default
+    );
+
+    /// <summary>
+    /// Returns a list of device orders for a single paypoint. Use filters to limit results. Include the `exportFormat` query parameter to return the results as a file instead of a JSON response.
+    ///
+    /// This endpoint requires the `deviceorder_read` permission.
+    /// </summary>
+    WithRawResponseTask<QueryDeviceOrderResponse> ListDeviceOrdersAsync(
+        string entry,
+        ListDeviceOrdersRequest request,
+        RequestOptions? options = null,
+        CancellationToken cancellationToken = default
+    );
+
+    /// <summary>
+    /// Returns a list of device orders for a single organization. Use filters to limit results. Include the `exportFormat` query parameter to return the results as a file instead of a JSON response.
+    ///
+    /// This endpoint requires the `deviceorder_read` permission.
+    /// </summary>
+    WithRawResponseTask<QueryDeviceOrderResponse> ListDeviceOrdersOrgAsync(
+        int orgId,
+        ListDeviceOrdersOrgRequest request,
         RequestOptions? options = null,
         CancellationToken cancellationToken = default
     );

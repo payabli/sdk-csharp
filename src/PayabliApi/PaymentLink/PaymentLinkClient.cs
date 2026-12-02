@@ -729,6 +729,30 @@ public partial class PaymentLinkClient : IPaymentLinkClient
                                 Headers = ResponseHeaders.FromHttpResponseMessage(response.Raw),
                             }
                         );
+                    case 403:
+                        throw new ForbiddenError(
+                            JsonUtils.Deserialize<object>(responseBody),
+                            rawResponse: new PayabliApi.RawResponse()
+                            {
+                                StatusCode = response.Raw.StatusCode,
+                                Url =
+                                    response.Raw.RequestMessage?.RequestUri
+                                    ?? new Uri("about:blank"),
+                                Headers = ResponseHeaders.FromHttpResponseMessage(response.Raw),
+                            }
+                        );
+                    case 429:
+                        throw new TooManyRequestsError(
+                            JsonUtils.Deserialize<PayabliErrorBody>(responseBody),
+                            rawResponse: new PayabliApi.RawResponse()
+                            {
+                                StatusCode = response.Raw.StatusCode,
+                                Url =
+                                    response.Raw.RequestMessage?.RequestUri
+                                    ?? new Uri("about:blank"),
+                                Headers = ResponseHeaders.FromHttpResponseMessage(response.Raw),
+                            }
+                        );
                     case 500:
                         throw new InternalServerError(
                             JsonUtils.Deserialize<object>(responseBody),
@@ -1024,6 +1048,30 @@ public partial class PaymentLinkClient : IPaymentLinkClient
                         );
                     case 401:
                         throw new UnauthorizedError(
+                            JsonUtils.Deserialize<PayabliErrorBody>(responseBody),
+                            rawResponse: new PayabliApi.RawResponse()
+                            {
+                                StatusCode = response.Raw.StatusCode,
+                                Url =
+                                    response.Raw.RequestMessage?.RequestUri
+                                    ?? new Uri("about:blank"),
+                                Headers = ResponseHeaders.FromHttpResponseMessage(response.Raw),
+                            }
+                        );
+                    case 403:
+                        throw new ForbiddenError(
+                            JsonUtils.Deserialize<object>(responseBody),
+                            rawResponse: new PayabliApi.RawResponse()
+                            {
+                                StatusCode = response.Raw.StatusCode,
+                                Url =
+                                    response.Raw.RequestMessage?.RequestUri
+                                    ?? new Uri("about:blank"),
+                                Headers = ResponseHeaders.FromHttpResponseMessage(response.Raw),
+                            }
+                        );
+                    case 429:
+                        throw new TooManyRequestsError(
                             JsonUtils.Deserialize<PayabliErrorBody>(responseBody),
                             rawResponse: new PayabliApi.RawResponse()
                             {
@@ -1911,6 +1959,16 @@ public partial class PaymentLinkClient : IPaymentLinkClient
 
     /// <summary>
     /// Send a payment link to the specified email addresses or phone numbers.
+    ///
+    /// Requires a token with the `paymentlink_create` or
+    /// `vendorpaymentlink_create` permission. A token without either one,
+    /// including a public token or a payment link temporary token, gets
+    /// `403 Forbidden` with an empty response body.
+    ///
+    /// A payment link can be sent up to 5 times in 24 hours, counted from
+    /// the first send. Sends through the send and push endpoints share this
+    /// limit, and only sends that go out count toward it. Further sends
+    /// return `429 Too Many Requests` until the 24-hour window ends.
     /// </summary>
     /// <example><code>
     /// await client.PaymentLink.PushPayLinkFromIdAsync(
@@ -1953,6 +2011,16 @@ public partial class PaymentLinkClient : IPaymentLinkClient
 
     /// <summary>
     /// Sends a payment link to the specified email addresses.
+    ///
+    /// Requires a token with the `paymentlink_create` or
+    /// `vendorpaymentlink_create` permission. A token without either one,
+    /// including a public token or a payment link temporary token, gets
+    /// `403 Forbidden` with an empty response body.
+    ///
+    /// A payment link can be sent up to 5 times in 24 hours, counted from
+    /// the first send. Sends through the send and push endpoints share this
+    /// limit, and only sends that go out count toward it. Further sends
+    /// return `429 Too Many Requests` until the 24-hour window ends.
     /// </summary>
     /// <example><code>
     /// await client.PaymentLink.SendPayLinkFromIdAsync(
