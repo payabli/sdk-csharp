@@ -27,6 +27,12 @@ public record RequestOutAuthorize
     public bool? SameDayAch { get; set; }
 
     /// <summary>
+    /// When `true`, Payabli sets the vendor's preferred payment method (`PaymentMethod`) to the method used in this payout. It doesn't change the vendor's default stored method.
+    /// </summary>
+    [JsonIgnore]
+    public bool? UpdateVendorPaymentMethod { get; set; }
+
+    /// <summary>
     /// _Optional but recommended_ A unique ID that you can include to prevent duplicating objects or transactions in the case that a request is sent more than once. This key isn't generated in Payabli, you must generate it yourself. This key persists for 2 minutes. After 2 minutes, you can reuse the key if needed.
     /// </summary>
     [JsonIgnore]

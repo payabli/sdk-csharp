@@ -108,7 +108,7 @@ public record TransactionOutQueryRecord : IJsonOnDeserialized
     public string? CheckNumber { get; set; }
 
     /// <summary>
-    /// Object referencing to paper check image.
+    /// Object referencing the paper check image. `furl` is a Payabli-hosted link to the image. Downloading it requires an authenticated request from a caller with access to the payout's paypoint. You can also retrieve the image with [Get payout check image](/developers/api-reference/moneyout/get-payout-check-image) using `filename`.
     /// </summary>
     [JsonPropertyName("CheckData")]
     public FileContent? CheckData { get; set; }

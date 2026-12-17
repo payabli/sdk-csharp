@@ -16,13 +16,9 @@ public class ListBusinessAddressesTest : BaseMockServerTest
               "success": true,
               "message": "Addresses retrieved successfully",
               "traceId": "0HNOF89NNTM7O:00000026",
-              "data": [
-                {
-                  "_links": {
-                    "self": "/v2/businesses/019fed1a-3d6e-75d3-a81e-cba3874b0a55/addresses/019fed1a-849f-729f-be21-d6395f155ccd",
-                    "business": "/v2/businesses/019fed1a-3d6e-75d3-a81e-cba3874b0a55"
-                  },
-                  "businessAddressReference": "019fed1a-849f-729f-be21-d6395f155ccd",
+              "data": {
+                "legalAddress": {
+                  "businessAddressReference": "019fed1a-84a6-7043-a6c0-e8aa2d4bec36",
                   "type": "legal",
                   "location": "office",
                   "addressLine1": "200 Sesame Blvd",
@@ -32,21 +28,25 @@ public class ListBusinessAddressesTest : BaseMockServerTest
                   "postalCode": "10001",
                   "country": "US"
                 },
-                {
-                  "_links": {
-                    "self": "/v2/businesses/019fed1a-3d6e-75d3-a81e-cba3874b0a55/addresses/019fed1a-84a6-7043-a6c0-e8aa2d4bec36",
-                    "business": "/v2/businesses/019fed1a-3d6e-75d3-a81e-cba3874b0a55"
-                  },
-                  "businessAddressReference": "019fed1a-84a6-7043-a6c0-e8aa2d4bec36",
-                  "type": "shipping",
-                  "location": "warehouse",
-                  "addressLine1": "201 Warehouse Ln",
-                  "cityLocality": "Austin",
-                  "stateProvince": "TX",
-                  "postalCode": "73302",
-                  "country": "US"
-                }
-              ]
+                "locations": [
+                  {
+                    "paypointReference": "019ff3a8-2c41-7b0e-9d52-6e1f0c84a7b3",
+                    "dbaName": "Rose Gardens Downtown",
+                    "addresses": [
+                      {
+                        "paypointAddressReference": "01a0b2c4-5d6e-7f80-9a1b-2c3d4e5f6a7b",
+                        "type": "physical",
+                        "location": "retail",
+                        "addressLine1": "88 Greenwich St",
+                        "cityLocality": "New York",
+                        "stateProvince": "NY",
+                        "postalCode": "10006",
+                        "country": "US"
+                      }
+                    ]
+                  }
+                ]
+              }
             }
             """;
 

@@ -111,10 +111,12 @@ public record CreateBusinessRequest : IJsonOnDeserialized
     public IEnumerable<CreateBusinessRequestOperatingSeasonsItem>? OperatingSeasons { get; set; }
 
     /// <summary>
-    /// The business's addresses.
+    /// The business's legal address. A request that sends `addressDetails`
+    /// instead returns `400`. An explicit `"addressDetails": null` is
+    /// accepted.
     /// </summary>
-    [JsonPropertyName("addressDetails")]
-    public IEnumerable<BusinessAddressCreate>? AddressDetails { get; set; }
+    [JsonPropertyName("legalAddress")]
+    public LegalAddress? LegalAddress { get; set; }
 
     /// <summary>
     /// The bank accounts and cards attached to the business.

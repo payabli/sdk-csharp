@@ -15,7 +15,7 @@ public record CreateOrganizationWithInlineBusiness : IJsonOnDeserialized
         new Dictionary<string, JsonElement>();
 
     /// <summary>
-    /// The business to create inline for the organization. An organization isn't underwritten, so the business needs only the fields that creating a business requires. Include basic details such as `addressDetails`, `emails`, and `phone` when you have them.
+    /// The business to create inline for the organization. An organization isn't underwritten, so the business needs only the fields that creating a business requires. Include basic details such as `legalAddress`, `emails`, and `phone` when you have them.
     /// </summary>
     [JsonPropertyName("business")]
     public required CreateBusinessRequest Business { get; set; }

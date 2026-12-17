@@ -95,6 +95,9 @@ public record AssociatedVendor : IJsonOnDeserialized
     [JsonPropertyName("BillingData")]
     public BillingDataResponse? BillingData { get; set; }
 
+    /// <summary>
+    /// The vendor's preferred payment method. It doesn't decide how a payout is sent, which comes from `paymentMethod.method` in the payout request. It's separate from the vendor's default stored method.
+    /// </summary>
     [JsonPropertyName("PaymentMethod")]
     public string? PaymentMethod { get; set; }
 

@@ -126,6 +126,9 @@ public record VendorQueryRecord : IJsonOnDeserialized
     [JsonPropertyName("CreatedDate")]
     public required DateTime CreatedDate { get; set; }
 
+    /// <summary>
+    /// Date and time the vendor record was last updated. This includes enrichment runs that write data to the vendor, which set `LastUpdated` to the same time as `EnrichedAt`. Enrichment runs with `applyEnrichmentData` set to `false` don't change it.
+    /// </summary>
     [JsonPropertyName("LastUpdated")]
     public required DateTime LastUpdated { get; set; }
 

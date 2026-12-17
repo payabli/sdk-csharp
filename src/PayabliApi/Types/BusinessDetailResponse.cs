@@ -117,10 +117,10 @@ public record BusinessDetailResponse : IJsonOnDeserialized
     public IEnumerable<BusinessDetailResponseOperatingSeasonsItem>? OperatingSeasons { get; set; }
 
     /// <summary>
-    /// The business's addresses.
+    /// The business's legal address. `null` when the business doesn't have one.
     /// </summary>
-    [JsonPropertyName("addressDetails")]
-    public IEnumerable<BusinessAddress>? AddressDetails { get; set; }
+    [JsonPropertyName("legalAddress")]
+    public BusinessAddressResponse? LegalAddress { get; set; }
 
     /// <summary>
     /// The bank accounts and cards attached to the business.

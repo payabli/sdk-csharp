@@ -115,7 +115,7 @@ public partial class PaymentLinkClient : IPaymentLinkClient
                         );
                     case 401:
                         throw new UnauthorizedError(
-                            JsonUtils.Deserialize<PayabliErrorBody>(responseBody),
+                            JsonUtils.Deserialize<object>(responseBody),
                             rawResponse: new PayabliApi.RawResponse()
                             {
                                 StatusCode = response.Raw.StatusCode,
@@ -176,9 +176,10 @@ public partial class PaymentLinkClient : IPaymentLinkClient
         CancellationToken cancellationToken = default
     )
     {
-        var _queryString = new PayabliApi.Core.QueryStringBuilder.Builder(capacity: 2)
+        var _queryString = new PayabliApi.Core.QueryStringBuilder.Builder(capacity: 3)
             .Add("amountFixed", request.AmountFixed)
             .Add("mail2", request.Mail2)
+            .Add("expirationDate", request.ExpirationDate)
             .MergeAdditional(options?.AdditionalQueryParameters)
             .Build();
         var _headers = await new PayabliApi.Core.HeadersBuilder.Builder()
@@ -270,7 +271,7 @@ public partial class PaymentLinkClient : IPaymentLinkClient
                         );
                     case 401:
                         throw new UnauthorizedError(
-                            JsonUtils.Deserialize<PayabliErrorBody>(responseBody),
+                            JsonUtils.Deserialize<object>(responseBody),
                             rawResponse: new PayabliApi.RawResponse()
                             {
                                 StatusCode = response.Raw.StatusCode,
@@ -421,7 +422,7 @@ public partial class PaymentLinkClient : IPaymentLinkClient
                         );
                     case 401:
                         throw new UnauthorizedError(
-                            JsonUtils.Deserialize<PayabliErrorBody>(responseBody),
+                            JsonUtils.Deserialize<object>(responseBody),
                             rawResponse: new PayabliApi.RawResponse()
                             {
                                 StatusCode = response.Raw.StatusCode,
@@ -568,7 +569,7 @@ public partial class PaymentLinkClient : IPaymentLinkClient
                         );
                     case 401:
                         throw new UnauthorizedError(
-                            JsonUtils.Deserialize<PayabliErrorBody>(responseBody),
+                            JsonUtils.Deserialize<object>(responseBody),
                             rawResponse: new PayabliApi.RawResponse()
                             {
                                 StatusCode = response.Raw.StatusCode,
@@ -719,7 +720,7 @@ public partial class PaymentLinkClient : IPaymentLinkClient
                         );
                     case 401:
                         throw new UnauthorizedError(
-                            JsonUtils.Deserialize<PayabliErrorBody>(responseBody),
+                            JsonUtils.Deserialize<object>(responseBody),
                             rawResponse: new PayabliApi.RawResponse()
                             {
                                 StatusCode = response.Raw.StatusCode,
@@ -896,7 +897,7 @@ public partial class PaymentLinkClient : IPaymentLinkClient
                         );
                     case 401:
                         throw new UnauthorizedError(
-                            JsonUtils.Deserialize<PayabliErrorBody>(responseBody),
+                            JsonUtils.Deserialize<object>(responseBody),
                             rawResponse: new PayabliApi.RawResponse()
                             {
                                 StatusCode = response.Raw.StatusCode,
@@ -1048,7 +1049,7 @@ public partial class PaymentLinkClient : IPaymentLinkClient
                         );
                     case 401:
                         throw new UnauthorizedError(
-                            JsonUtils.Deserialize<PayabliErrorBody>(responseBody),
+                            JsonUtils.Deserialize<object>(responseBody),
                             rawResponse: new PayabliApi.RawResponse()
                             {
                                 StatusCode = response.Raw.StatusCode,
@@ -1226,7 +1227,7 @@ public partial class PaymentLinkClient : IPaymentLinkClient
                         );
                     case 401:
                         throw new UnauthorizedError(
-                            JsonUtils.Deserialize<PayabliErrorBody>(responseBody),
+                            JsonUtils.Deserialize<object>(responseBody),
                             rawResponse: new PayabliApi.RawResponse()
                             {
                                 StatusCode = response.Raw.StatusCode,
@@ -1289,11 +1290,12 @@ public partial class PaymentLinkClient : IPaymentLinkClient
         CancellationToken cancellationToken = default
     )
     {
-        var _queryString = new PayabliApi.Core.QueryStringBuilder.Builder(capacity: 4)
+        var _queryString = new PayabliApi.Core.QueryStringBuilder.Builder(capacity: 5)
             .Add("entryPoint", request.EntryPoint)
             .Add("vendorNumber", request.VendorNumber)
             .Add("mail2", request.Mail2)
             .Add("amountFixed", request.AmountFixed)
+            .Add("expirationDate", request.ExpirationDate)
             .MergeAdditional(options?.AdditionalQueryParameters)
             .Build();
         var _headers = await new PayabliApi.Core.HeadersBuilder.Builder()
@@ -1366,6 +1368,162 @@ public partial class PaymentLinkClient : IPaymentLinkClient
             var responseBody = await response
                 .Raw.Content.ReadAsStringAsync(cancellationToken)
                 .ConfigureAwait(false);
+            throw new PayabliApiClientApiException(
+                $"Error with status code {response.StatusCode}",
+                response.StatusCode,
+                responseBody,
+                rawResponse: new PayabliApi.RawResponse()
+                {
+                    StatusCode = response.Raw.StatusCode,
+                    Url = response.Raw.RequestMessage?.RequestUri ?? new Uri("about:blank"),
+                    Headers = ResponseHeaders.FromHttpResponseMessage(response.Raw),
+                }
+            );
+        }
+    }
+
+    private async Task<
+        WithRawResponse<PayabliApiResponsePaymentLinks>
+    > AddPayLinkFromBillsAsyncCore(
+        PayLinkDataMultipleBills request,
+        RequestOptions? options = null,
+        CancellationToken cancellationToken = default
+    )
+    {
+        var _queryString = new PayabliApi.Core.QueryStringBuilder.Builder(capacity: 5)
+            .Add("entryPoint", request.EntryPoint)
+            .Add("billIds", request.BillIds)
+            .Add("mail2", request.Mail2)
+            .Add("amountFixed", request.AmountFixed)
+            .Add("expirationDate", request.ExpirationDate)
+            .MergeAdditional(options?.AdditionalQueryParameters)
+            .Build();
+        var _headers = await new PayabliApi.Core.HeadersBuilder.Builder()
+            .Add("idempotencyKey", request.IdempotencyKey)
+            .Add(_client.Options.Headers)
+            .Add(
+                _client.Options.GetAuthHeadersForEndpoint(
+                    new[] { new[] { "BearerAuth" }, new[] { "APIKeyAuth" } }
+                )
+            )
+            .Add(_client.Options.AdditionalHeaders)
+            .Add(options?.AdditionalHeaders)
+            .BuildAsync()
+            .ConfigureAwait(false);
+        var response = await _client
+            .SendRequestAsync(
+                new JsonRequest
+                {
+                    Method = HttpMethod.Post,
+                    Path = "PaymentLink/bill/multiple",
+                    Body = request.Body,
+                    QueryString = _queryString,
+                    Headers = _headers,
+                    ContentType = "application/json",
+                    Options = options,
+                },
+                cancellationToken
+            )
+            .ConfigureAwait(false);
+        if (response.StatusCode is >= 200 and < 400)
+        {
+            var responseBody = await response
+                .Raw.Content.ReadAsStringAsync(cancellationToken)
+                .ConfigureAwait(false);
+            try
+            {
+                var responseData = JsonUtils.Deserialize<PayabliApiResponsePaymentLinks>(
+                    responseBody
+                )!;
+                return new WithRawResponse<PayabliApiResponsePaymentLinks>()
+                {
+                    Data = responseData,
+                    RawResponse = new PayabliApi.RawResponse()
+                    {
+                        StatusCode = response.Raw.StatusCode,
+                        Url = response.Raw.RequestMessage?.RequestUri ?? new Uri("about:blank"),
+                        Headers = ResponseHeaders.FromHttpResponseMessage(response.Raw),
+                    },
+                };
+            }
+            catch (JsonException e)
+            {
+                throw new PayabliApiClientApiException(
+                    "Failed to deserialize response",
+                    response.StatusCode,
+                    responseBody,
+                    e,
+                    rawResponse: new PayabliApi.RawResponse()
+                    {
+                        StatusCode = response.Raw.StatusCode,
+                        Url = response.Raw.RequestMessage?.RequestUri ?? new Uri("about:blank"),
+                        Headers = ResponseHeaders.FromHttpResponseMessage(response.Raw),
+                    }
+                );
+            }
+        }
+        {
+            var responseBody = await response
+                .Raw.Content.ReadAsStringAsync(cancellationToken)
+                .ConfigureAwait(false);
+            try
+            {
+                switch (response.StatusCode)
+                {
+                    case 400:
+                        throw new BadRequestError(
+                            JsonUtils.Deserialize<object>(responseBody),
+                            rawResponse: new PayabliApi.RawResponse()
+                            {
+                                StatusCode = response.Raw.StatusCode,
+                                Url =
+                                    response.Raw.RequestMessage?.RequestUri
+                                    ?? new Uri("about:blank"),
+                                Headers = ResponseHeaders.FromHttpResponseMessage(response.Raw),
+                            }
+                        );
+                    case 401:
+                        throw new UnauthorizedError(
+                            JsonUtils.Deserialize<object>(responseBody),
+                            rawResponse: new PayabliApi.RawResponse()
+                            {
+                                StatusCode = response.Raw.StatusCode,
+                                Url =
+                                    response.Raw.RequestMessage?.RequestUri
+                                    ?? new Uri("about:blank"),
+                                Headers = ResponseHeaders.FromHttpResponseMessage(response.Raw),
+                            }
+                        );
+                    case 500:
+                        throw new InternalServerError(
+                            JsonUtils.Deserialize<object>(responseBody),
+                            rawResponse: new PayabliApi.RawResponse()
+                            {
+                                StatusCode = response.Raw.StatusCode,
+                                Url =
+                                    response.Raw.RequestMessage?.RequestUri
+                                    ?? new Uri("about:blank"),
+                                Headers = ResponseHeaders.FromHttpResponseMessage(response.Raw),
+                            }
+                        );
+                    case 503:
+                        throw new ServiceUnavailableError(
+                            JsonUtils.Deserialize<PayabliErrorBody>(responseBody),
+                            rawResponse: new PayabliApi.RawResponse()
+                            {
+                                StatusCode = response.Raw.StatusCode,
+                                Url =
+                                    response.Raw.RequestMessage?.RequestUri
+                                    ?? new Uri("about:blank"),
+                                Headers = ResponseHeaders.FromHttpResponseMessage(response.Raw),
+                            }
+                        );
+                }
+            }
+            catch (JsonException)
+            {
+                // unable to map error response, throwing generic error
+            }
             throw new PayabliApiClientApiException(
                 $"Error with status code {response.StatusCode}",
                 response.StatusCode,
@@ -1480,7 +1638,7 @@ public partial class PaymentLinkClient : IPaymentLinkClient
                         );
                     case 401:
                         throw new UnauthorizedError(
-                            JsonUtils.Deserialize<PayabliErrorBody>(responseBody),
+                            JsonUtils.Deserialize<object>(responseBody),
                             rawResponse: new PayabliApi.RawResponse()
                             {
                                 StatusCode = response.Raw.StatusCode,
@@ -1633,7 +1791,7 @@ public partial class PaymentLinkClient : IPaymentLinkClient
                         );
                     case 401:
                         throw new UnauthorizedError(
-                            JsonUtils.Deserialize<PayabliErrorBody>(responseBody),
+                            JsonUtils.Deserialize<object>(responseBody),
                             rawResponse: new PayabliApi.RawResponse()
                             {
                                 StatusCode = response.Raw.StatusCode,
@@ -1838,6 +1996,8 @@ public partial class PaymentLinkClient : IPaymentLinkClient
 
     /// <summary>
     /// Generates a payment link for a bill from the bill ID. The vendor receives a secure page where they can select their preferred payment method (ACH, virtual card, or check) and complete the payment.
+    ///
+    /// You can't generate a payment link for a recurring bill (`mode` is `1`), because its autopay pays it. The request returns `400`.
     /// </summary>
     /// <example><code>
     /// await client.PaymentLink.AddPayLinkFromBillAsync(
@@ -1924,7 +2084,13 @@ public partial class PaymentLinkClient : IPaymentLinkClient
     }
 
     /// <summary>
-    /// Deletes a payment link by ID.
+    /// Deletes a payment link by ID. Deleting is permanent.
+    ///
+    /// For a vendor payment link, deleting it also removes the link from its
+    /// bill, if the bill is still active or approved, so you can create a new
+    /// payment link for that bill. Sending `status: Deleted` to
+    /// `PATCH /PaymentLink/out/{paylinkId}` does the same thing. To stop a
+    /// vendor payment link but keep it on the bill, cancel it instead.
     /// </summary>
     /// <example><code>
     /// await client.PaymentLink.DeletePayLinkFromIdAsync("2325-XXXXXXX-90b1-4598-b6c7-44cdcbf495d7-1234");
@@ -2021,6 +2187,19 @@ public partial class PaymentLinkClient : IPaymentLinkClient
     /// the first send. Sends through the send and push endpoints share this
     /// limit, and only sends that go out count toward it. Further sends
     /// return `429 Too Many Requests` until the 24-hour window ends.
+    ///
+    /// For a vendor payment link:
+    ///
+    /// - Payabli doesn't resend a link automatically. The link is emailed
+    ///   only when you create it with `mail2` or call this endpoint.
+    ///   `POST /PaymentLink/push/{payLinkId}` doesn't accept vendor payment
+    ///   links.
+    /// - You can't send an expired link. The request fails with `Payment
+    ///   link is expired`. Reactivate the link with a new `expirationDate`
+    ///   through `PATCH /PaymentLink/out/{paylinkId}`, then send it.
+    /// - If the link has no expiration date, sending it sets the link to
+    ///   expire 30 days after the send. Sending
+    ///   doesn't change an expiration date that's still in the future.
     /// </summary>
     /// <example><code>
     /// await client.PaymentLink.SendPayLinkFromIdAsync(
@@ -2079,6 +2258,8 @@ public partial class PaymentLinkClient : IPaymentLinkClient
 
     /// <summary>
     /// Generates a vendor payment link for a specific bill lot number. This allows you to pay all bills with the same lot number for a vendor with a single payment link.
+    ///
+    /// The link leaves out recurring bills (`mode` is `1`), because their autopays pay them.
     /// </summary>
     /// <example><code>
     /// await client.PaymentLink.AddPayLinkFromBillLotNumberAsync(
@@ -2168,16 +2349,129 @@ public partial class PaymentLinkClient : IPaymentLinkClient
     }
 
     /// <summary>
-    /// Partially updates a Pay Out payment link's content, expiration date, and/or status. Use this to modify the payment page configuration, extend or change the expiration, or cancel a link. Updating the expiration date of an expired link reactivates it to Active status.
+    /// Generates one vendor payment link that pays 2 to 50 bills from the
+    /// same vendor in one paypoint. The link amount is the sum of the bills'
+    /// net amounts, and the vendor page lists the bills by due date.
+    ///
+    /// Every bill must be Active or Approved, have a net amount above 0, and
+    /// not already be covered by another active vendor link. Recurring bills
+    /// can't be part of a vendor link, and the vendor must be active. A bill
+    /// whose earlier vendor link has the Expired status can be included.
+    ///
+    /// The request stops at the first rule a bill fails and returns HTTP
+    /// `400`. Fewer than 2 or more than 50 distinct bill IDs, a recurring
+    /// bill, and bills from different vendors return response code `0`. A
+    /// bill that doesn't exist in the paypoint or isn't Active or Approved
+    /// returns `3410`, an inactive vendor returns `3409`, and a bill already
+    /// on another active link returns `3413`. The reason is in
+    /// `responseData.explanation`.
+    ///
+    /// Payabli checks the bills again each time the link is opened or sent.
+    /// If a bill was deleted or changed its status, amount, or vendor, moved
+    /// to another vendor link, or became a recurring bill, both fail with
+    /// response code `3411`. Undoing the change makes the link work again.
+    /// Otherwise, delete the link and generate a new one.
+    /// </summary>
+    /// <example><code>
+    /// await client.PaymentLink.AddPayLinkFromBillsAsync(
+    ///     new PayLinkDataMultipleBills
+    ///     {
+    ///         EntryPoint = "8cfec329267",
+    ///         BillIds = new List&lt;int&gt;() { 54323, 54324 },
+    ///         Mail2 = "jo@example.com",
+    ///         Body = new PaymentPageRequestBodyOut
+    ///         {
+    ///             ContactUs = new ContactElement
+    ///             {
+    ///                 EmailLabel = "Email",
+    ///                 Enabled = true,
+    ///                 Header = "Contact Us",
+    ///                 Order = 0,
+    ///                 PaymentIcons = true,
+    ///                 PhoneLabel = "Phone",
+    ///             },
+    ///             Logo = new Element { Enabled = true, Order = 0 },
+    ///             MessageBeforePaying = new LabelElement
+    ///             {
+    ///                 Enabled = true,
+    ///                 Label = "Please review your payment details",
+    ///                 Order = 0,
+    ///             },
+    ///             Notes = new NoteElement
+    ///             {
+    ///                 Enabled = true,
+    ///                 Header = "Additional Notes",
+    ///                 Order = 0,
+    ///                 Placeholder = "Enter any additional notes here",
+    ///                 Value = "",
+    ///             },
+    ///             Page = new PageElement
+    ///             {
+    ///                 Description = "Get paid securely",
+    ///                 Enabled = true,
+    ///                 Header = "Payment Page",
+    ///                 Order = 0,
+    ///             },
+    ///             PaymentButton = new LabelElement
+    ///             {
+    ///                 Enabled = true,
+    ///                 Label = "Pay Now",
+    ///                 Order = 0,
+    ///             },
+    ///             PaymentMethods = new MethodElementOut
+    ///             {
+    ///                 AllMethodsChecked = true,
+    ///                 AllowMultipleMethods = true,
+    ///                 DefaultMethod = "vcard",
+    ///                 Enabled = true,
+    ///                 Header = "Payment Methods",
+    ///                 Methods = new MethodsListOut
+    ///                 {
+    ///                     Ach = true,
+    ///                     Check = true,
+    ///                     Vcard = true,
+    ///                 },
+    ///                 Order = 0,
+    ///                 ShowPreviewVirtualCard = true,
+    ///             },
+    ///             Review = new HeaderElement
+    ///             {
+    ///                 Enabled = true,
+    ///                 Header = "Review Payment",
+    ///                 Order = 0,
+    ///             },
+    ///             Settings = new PagelinkSetting { Color = "#000000", Language = "en" },
+    ///         },
+    ///     }
+    /// );
+    /// </code></example>
+    public WithRawResponseTask<PayabliApiResponsePaymentLinks> AddPayLinkFromBillsAsync(
+        PayLinkDataMultipleBills request,
+        RequestOptions? options = null,
+        CancellationToken cancellationToken = default
+    )
+    {
+        return new WithRawResponseTask<PayabliApiResponsePaymentLinks>(
+            AddPayLinkFromBillsAsyncCore(request, options, cancellationToken)
+        );
+    }
+
+    /// <summary>
+    /// Partially updates one or more of a Pay Out payment link's content, expiration date, or status. Use this to modify the payment page configuration, extend or change the expiration, or cancel a link.
+    ///
+    /// A link can only move between statuses as follows:
+    ///
+    /// - `Active` can change to `Expired`, `Canceled`, or `Deleted`.
+    /// - `Expired` can change to `Active`, by sending a new `expirationDate`, or to `Deleted`.
+    /// - `Canceled` can only change to `Deleted`. Canceling is permanent, and the link stays tied to its bill.
+    /// - `Deleted` is final. Deleting removes the link from its bill, if the bill is still active or approved, the same as `DELETE /PaymentLink/{payLinkId}`.
+    ///
+    /// Sending a new `expirationDate` for an expired link reactivates it to `Active`, so you don't need to send `status`. Reactivation fails if the bill already has another active payment link.
     /// </summary>
     /// <example><code>
     /// await client.PaymentLink.PatchOutPaymentLinkAsync(
     ///     "2325-XXXXXXX-90b1-4598-b6c7-44cdcbf495d7-1234",
-    ///     new PatchOutPaymentLinkRequest
-    ///     {
-    ///         ExpirationDate = "2026-06-01T00:00:00Z",
-    ///         Status = PaymentLinkStatus.Active,
-    ///     }
+    ///     new PatchOutPaymentLinkRequest { ExpirationDate = "2027-06-01" }
     /// );
     /// </code></example>
     public WithRawResponseTask<PayabliApiResponsePaymentLinks> PatchOutPaymentLinkAsync(

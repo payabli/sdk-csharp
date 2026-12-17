@@ -5,7 +5,7 @@ using PayabliApi.Core;
 namespace PayabliApi;
 
 /// <summary>
-/// A business address, returned by the address endpoints.
+/// An address as Payabli returns it.
 /// </summary>
 [Serializable]
 public record BusinessAddressResponse : IJsonOnDeserialized
@@ -15,34 +15,28 @@ public record BusinessAddressResponse : IJsonOnDeserialized
         new Dictionary<string, JsonElement>();
 
     /// <summary>
-    /// Hypermedia links for the business address resource.
-    /// </summary>
-    [JsonPropertyName("_links")]
-    public required BusinessAddressLinks Links { get; set; }
-
-    /// <summary>
-    /// The reference of the business-to-address link, used to read and manage the address. Valid only under its own business.
+    /// The reference of the business's address. `null` on a location's own address.
     /// </summary>
     [JsonPropertyName("businessAddressReference")]
-    public required string BusinessAddressReference { get; set; }
+    public string? BusinessAddressReference { get; set; }
 
     /// <summary>
     /// The address role.
     /// </summary>
     [JsonPropertyName("type")]
-    public required AddressType Type { get; set; }
+    public AddressType? Type { get; set; }
 
     /// <summary>
     /// The physical use of the address.
     /// </summary>
     [JsonPropertyName("location")]
-    public required BusinessAddressLocation Location { get; set; }
+    public BusinessAddressLocation? Location { get; set; }
 
     /// <summary>
     /// The first line of the street address.
     /// </summary>
     [JsonPropertyName("addressLine1")]
-    public required string AddressLine1 { get; set; }
+    public string? AddressLine1 { get; set; }
 
     /// <summary>
     /// The second line of the street address.
@@ -54,25 +48,25 @@ public record BusinessAddressResponse : IJsonOnDeserialized
     /// The city or locality.
     /// </summary>
     [JsonPropertyName("cityLocality")]
-    public required string CityLocality { get; set; }
+    public string? CityLocality { get; set; }
 
     /// <summary>
     /// The state or province.
     /// </summary>
     [JsonPropertyName("stateProvince")]
-    public required string StateProvince { get; set; }
+    public string? StateProvince { get; set; }
 
     /// <summary>
     /// The postal or ZIP code.
     /// </summary>
     [JsonPropertyName("postalCode")]
-    public required string PostalCode { get; set; }
+    public string? PostalCode { get; set; }
 
     /// <summary>
     /// The two-character ISO country code.
     /// </summary>
     [JsonPropertyName("country")]
-    public required string Country { get; set; }
+    public string? Country { get; set; }
 
     /// <summary>
     /// The floor, if applicable.

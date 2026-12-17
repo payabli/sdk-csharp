@@ -5,38 +5,26 @@ using PayabliApi.Core;
 namespace PayabliApi;
 
 /// <summary>
-/// Standard boarding response envelope wrapping a removed business address.
+/// A single error that occurred while initializing the session.
 /// </summary>
 [Serializable]
-public record BusinessAddressDeletedEnvelope : IJsonOnDeserialized
+public record SessionInitErrorDetail : IJsonOnDeserialized
 {
     [JsonExtensionData]
     private readonly IDictionary<string, JsonElement> _extensionData =
         new Dictionary<string, JsonElement>();
 
     /// <summary>
-    /// Whether the request succeeded.
+    /// A machine-readable error code.
     /// </summary>
-    [JsonPropertyName("success")]
-    public required bool Success { get; set; }
+    [JsonPropertyName("code")]
+    public string? Code { get; set; }
 
     /// <summary>
-    /// A human-readable result message.
+    /// A human-readable description of the error.
     /// </summary>
-    [JsonPropertyName("message")]
-    public string? Message { get; set; }
-
-    /// <summary>
-    /// The trace identifier for the request, useful for support.
-    /// </summary>
-    [JsonPropertyName("traceId")]
-    public string? TraceId { get; set; }
-
-    /// <summary>
-    /// The removed business address.
-    /// </summary>
-    [JsonPropertyName("data")]
-    public BusinessAddressDeletedResponse? Data { get; set; }
+    [JsonPropertyName("description")]
+    public string? Description { get; set; }
 
     [JsonIgnore]
     public ReadOnlyAdditionalProperties AdditionalProperties { get; private set; } = new();

@@ -80,6 +80,16 @@ public record CreatePaypointWithInlineBusiness : IJsonOnDeserialized
     [JsonPropertyName("customData")]
     public Dictionary<string, object?>? CustomData { get; set; }
 
+    /// <summary>
+    /// The location's own addresses, such as the `physical` address where it
+    /// operates. Same shape and rules as
+    /// [Replace a paypoint's addresses](/developers/api-reference/paypoints/replace-paypoint-addresses).
+    /// A location without its own `physical` address uses the business's
+    /// legal address.
+    /// </summary>
+    [JsonPropertyName("addresses")]
+    public IEnumerable<PaypointAddressRequest>? Addresses { get; set; }
+
     [JsonIgnore]
     public ReadOnlyAdditionalProperties AdditionalProperties { get; private set; } = new();
 

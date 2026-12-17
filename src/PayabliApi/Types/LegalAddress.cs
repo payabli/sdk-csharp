@@ -5,29 +5,23 @@ using PayabliApi.Core;
 namespace PayabliApi;
 
 /// <summary>
-/// An address sent when creating a business. `country` is required.
+/// The business's legal address. A business has one address, its legal
+/// address, so this object has no `type`. When you send it,
+/// `addressLine1`, `cityLocality`, `stateProvince`, `postalCode`, and
+/// `country` are required. The card processor registers the business at
+/// this address. A location's own addresses, such as its physical or
+/// mailing address, belong to its paypoint. See
+/// [Replace a paypoint's addresses](/developers/api-reference/paypoints/replace-paypoint-addresses).
 /// </summary>
 [Serializable]
-public record BusinessAddressCreate : IJsonOnDeserialized
+public record LegalAddress : IJsonOnDeserialized
 {
     [JsonExtensionData]
     private readonly IDictionary<string, JsonElement> _extensionData =
         new Dictionary<string, JsonElement>();
 
     /// <summary>
-    /// The two-character ISO country code.
-    /// </summary>
-    [JsonPropertyName("country")]
-    public required string Country { get; set; }
-
-    /// <summary>
-    /// The address role.
-    /// </summary>
-    [JsonPropertyName("type")]
-    public AddressType? Type { get; set; }
-
-    /// <summary>
-    /// The physical use of the address. Defaults to `other`.
+    /// The physical use of the address.
     /// </summary>
     [JsonPropertyName("location")]
     public BusinessAddressLocation? Location { get; set; }
@@ -36,7 +30,7 @@ public record BusinessAddressCreate : IJsonOnDeserialized
     /// The first line of the street address.
     /// </summary>
     [JsonPropertyName("addressLine1")]
-    public string? AddressLine1 { get; set; }
+    public required string AddressLine1 { get; set; }
 
     /// <summary>
     /// The second line of the street address.
@@ -48,19 +42,25 @@ public record BusinessAddressCreate : IJsonOnDeserialized
     /// The city or locality.
     /// </summary>
     [JsonPropertyName("cityLocality")]
-    public string? CityLocality { get; set; }
+    public required string CityLocality { get; set; }
 
     /// <summary>
     /// The state or province.
     /// </summary>
     [JsonPropertyName("stateProvince")]
-    public string? StateProvince { get; set; }
+    public required string StateProvince { get; set; }
 
     /// <summary>
     /// The postal or ZIP code.
     /// </summary>
     [JsonPropertyName("postalCode")]
-    public string? PostalCode { get; set; }
+    public required string PostalCode { get; set; }
+
+    /// <summary>
+    /// The two-character ISO country code, such as `US`.
+    /// </summary>
+    [JsonPropertyName("country")]
+    public required string Country { get; set; }
 
     /// <summary>
     /// The floor, if applicable.

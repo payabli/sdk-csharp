@@ -7,6 +7,7 @@ public partial interface IPayabliApiClient
     public ICheckCaptureClient CheckCapture { get; }
     public IMoneyInClient MoneyIn { get; }
     public ITokenClient Token { get; }
+    public ISessionClient Session { get; }
     public ISubscriptionClient Subscription { get; }
     public IInvoiceClient Invoice { get; }
     public IPaymentLinkClient PaymentLink { get; }

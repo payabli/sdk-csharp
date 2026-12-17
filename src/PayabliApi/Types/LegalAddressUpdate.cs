@@ -1,16 +1,21 @@
+using global::System.Text.Json;
 using global::System.Text.Json.Serialization;
 using PayabliApi.Core;
 
 namespace PayabliApi;
 
+/// <summary>
+/// Changes to the business's legal address. Send only the parts you want
+/// to change. Payabli merges them over the stored legal address. A part
+/// you send can't be blank. A new legal address also becomes the address
+/// of each location that doesn't have its own `physical` address.
+/// </summary>
 [Serializable]
-public record UpdateBusinessAddressRequest
+public record LegalAddressUpdate : IJsonOnDeserialized
 {
-    /// <summary>
-    /// The address role.
-    /// </summary>
-    [JsonPropertyName("type")]
-    public AddressType? Type { get; set; }
+    [JsonExtensionData]
+    private readonly IDictionary<string, JsonElement> _extensionData =
+        new Dictionary<string, JsonElement>();
 
     /// <summary>
     /// The physical use of the address.
@@ -49,7 +54,7 @@ public record UpdateBusinessAddressRequest
     public string? PostalCode { get; set; }
 
     /// <summary>
-    /// The two-character ISO country code.
+    /// The two-character ISO country code, such as `US`.
     /// </summary>
     [JsonPropertyName("country")]
     public string? Country { get; set; }
@@ -65,6 +70,12 @@ public record UpdateBusinessAddressRequest
     /// </summary>
     [JsonPropertyName("suiteApartNumber")]
     public string? SuiteApartNumber { get; set; }
+
+    [JsonIgnore]
+    public ReadOnlyAdditionalProperties AdditionalProperties { get; private set; } = new();
+
+    void IJsonOnDeserialized.OnDeserialized() =>
+        AdditionalProperties.CopyFromExtensionData(_extensionData);
 
     /// <inheritdoc />
     public override string ToString()

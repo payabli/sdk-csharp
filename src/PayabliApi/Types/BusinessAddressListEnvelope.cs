@@ -33,10 +33,10 @@ public record BusinessAddressListEnvelope : IJsonOnDeserialized
     public string? TraceId { get; set; }
 
     /// <summary>
-    /// The business's addresses.
+    /// The business's legal address and its locations' own addresses.
     /// </summary>
     [JsonPropertyName("data")]
-    public IEnumerable<BusinessAddressResponse>? Data { get; set; }
+    public BusinessAddressesResponse? Data { get; set; }
 
     [JsonIgnore]
     public ReadOnlyAdditionalProperties AdditionalProperties { get; private set; } = new();

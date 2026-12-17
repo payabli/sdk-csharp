@@ -5,10 +5,10 @@ using PayabliApi.Core;
 namespace PayabliApi;
 
 /// <summary>
-/// Standard boarding response envelope wrapping a business address.
+/// Standard boarding response envelope wrapping a location's addresses.
 /// </summary>
 [Serializable]
-public record BusinessAddressEnvelope : IJsonOnDeserialized
+public record PaypointAddressSetEnvelope : IJsonOnDeserialized
 {
     [JsonExtensionData]
     private readonly IDictionary<string, JsonElement> _extensionData =
@@ -33,10 +33,10 @@ public record BusinessAddressEnvelope : IJsonOnDeserialized
     public string? TraceId { get; set; }
 
     /// <summary>
-    /// The business address.
+    /// The location's addresses.
     /// </summary>
     [JsonPropertyName("data")]
-    public BusinessAddressResponse? Data { get; set; }
+    public PaypointAddressSetResponse? Data { get; set; }
 
     [JsonIgnore]
     public ReadOnlyAdditionalProperties AdditionalProperties { get; private set; } = new();

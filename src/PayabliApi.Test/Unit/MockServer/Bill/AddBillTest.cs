@@ -10,7 +10,7 @@ namespace PayabliApi.Test.Unit.MockServer.Bill;
 public class AddBillTest : BaseMockServerTest
 {
     [NUnit.Framework.Test]
-    public async Task MockServerTest()
+    public async Task MockServerTest_1()
     {
         const string requestJson = """
             {
@@ -129,6 +129,74 @@ public class AddBillTest : BaseMockServerTest
                             Furl = "https://mysite.com/my-doc.pdf",
                         },
                     },
+                },
+            }
+        );
+        JsonAssert.AreEqual(response, mockResponse);
+    }
+
+    [NUnit.Framework.Test]
+    public async Task MockServerTest_2()
+    {
+        const string requestJson = """
+            {
+              "billNumber": "ABC-124",
+              "netAmount": 500,
+              "totalAmount": 500,
+              "billDate": "2027-01-04",
+              "dueDate": "2027-01-05",
+              "mode": 1,
+              "comments": "Monthly waste hauling",
+              "vendor": {
+                "vendorNumber": "VEN-123"
+              },
+              "frequency": "monthly"
+            }
+            """;
+
+        const string mockResponse = """
+            {
+              "responseCode": 1,
+              "roomId": 0,
+              "isSuccess": true,
+              "responseText": "Success",
+              "responseData": 54323
+            }
+            """;
+
+        Server
+            .Given(
+                WireMock
+                    .RequestBuilders.Request.Create()
+                    .WithPath("/Bill/single/8cfec329267")
+                    .WithHeader("Authorization", "*")
+                    .WithHeader("requestToken", "*", WireMock.Matchers.MatchBehaviour.RejectOnMatch)
+                    .WithHeader("Content-Type", "application/json")
+                    .UsingPost()
+                    .WithBodyAsJson(requestJson)
+            )
+            .RespondWith(
+                WireMock
+                    .ResponseBuilders.Response.Create()
+                    .WithStatusCode(200)
+                    .WithBody(mockResponse)
+            );
+
+        var response = await Client.Bill.AddBillAsync(
+            "8cfec329267",
+            new AddBillRequest
+            {
+                Body = new BillOutData
+                {
+                    BillNumber = "ABC-124",
+                    NetAmount = 500,
+                    TotalAmount = 500,
+                    BillDate = new DateOnly(2027, 1, 4),
+                    DueDate = new DateOnly(2027, 1, 5),
+                    Mode = 1,
+                    Comments = "Monthly waste hauling",
+                    Vendor = new BillOutDataVendor { VendorNumber = "VEN-123" },
+                    Frequency = Frequency.Monthly,
                 },
             }
         );

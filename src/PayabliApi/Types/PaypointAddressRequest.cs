@@ -1,16 +1,26 @@
+using global::System.Text.Json;
 using global::System.Text.Json.Serialization;
 using PayabliApi.Core;
 
 namespace PayabliApi;
 
+/// <summary>
+/// One of a location's own addresses. Each address must be complete:
+/// `type`, `addressLine1`, `cityLocality`, `stateProvince`, `postalCode`,
+/// and `country` are required.
+/// </summary>
 [Serializable]
-public record CreateBusinessAddressRequest
+public record PaypointAddressRequest : IJsonOnDeserialized
 {
+    [JsonExtensionData]
+    private readonly IDictionary<string, JsonElement> _extensionData =
+        new Dictionary<string, JsonElement>();
+
     /// <summary>
-    /// The address role.
+    /// The address role. A location can have at most one address of each type.
     /// </summary>
     [JsonPropertyName("type")]
-    public required AddressType Type { get; set; }
+    public required PaypointAddressType Type { get; set; }
 
     /// <summary>
     /// The physical use of the address.
@@ -49,7 +59,7 @@ public record CreateBusinessAddressRequest
     public required string PostalCode { get; set; }
 
     /// <summary>
-    /// The two-character ISO country code.
+    /// The two-character ISO country code, such as `US`.
     /// </summary>
     [JsonPropertyName("country")]
     public required string Country { get; set; }
@@ -65,6 +75,12 @@ public record CreateBusinessAddressRequest
     /// </summary>
     [JsonPropertyName("suiteApartNumber")]
     public string? SuiteApartNumber { get; set; }
+
+    [JsonIgnore]
+    public ReadOnlyAdditionalProperties AdditionalProperties { get; private set; } = new();
+
+    void IJsonOnDeserialized.OnDeserialized() =>
+        AdditionalProperties.CopyFromExtensionData(_extensionData);
 
     /// <inheritdoc />
     public override string ToString()

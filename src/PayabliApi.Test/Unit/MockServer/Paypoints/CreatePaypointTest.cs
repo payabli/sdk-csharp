@@ -86,7 +86,18 @@ public class CreatePaypointTest : BaseMockServerTest
               "businessReference": "019fed1a-3d6e-75d3-a81e-cba3874b0a55",
               "paypointType": "merchant",
               "doingBusinessAs": "Rose Gardens Downtown",
-              "timezone": "America/New_York"
+              "timezone": "America/New_York",
+              "addresses": [
+                {
+                  "type": "physical",
+                  "location": "retail",
+                  "addressLine1": "88 Greenwich St",
+                  "cityLocality": "New York",
+                  "stateProvince": "NY",
+                  "postalCode": "10006",
+                  "country": "US"
+                }
+              ]
             }
             """;
 
@@ -134,6 +145,19 @@ public class CreatePaypointTest : BaseMockServerTest
                 PaypointType = "merchant",
                 DoingBusinessAs = "Rose Gardens Downtown",
                 Timezone = "America/New_York",
+                Addresses = new List<PaypointAddressRequest>()
+                {
+                    new PaypointAddressRequest
+                    {
+                        Type = PaypointAddressType.Physical,
+                        Location = BusinessAddressLocation.Retail,
+                        AddressLine1 = "88 Greenwich St",
+                        CityLocality = "New York",
+                        StateProvince = "NY",
+                        PostalCode = "10006",
+                        Country = "US",
+                    },
+                },
             }
         );
         JsonAssert.AreEqual(response, mockResponse);

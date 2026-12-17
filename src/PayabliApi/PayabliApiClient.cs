@@ -22,7 +22,7 @@ public partial class PayabliApiClient : IPayabliApiClient
                 { "X-Fern-Language", "C#" },
                 { "X-Fern-SDK-Name", "PayabliApi" },
                 { "X-Fern-SDK-Version", global::PayabliApi.Version.Current },
-                { "User-Agent", "PayabliApi/1.1.23" },
+                { "User-Agent", "PayabliApi/1.1.24" },
             }
         );
         foreach (var header in platformHeaders)
@@ -59,6 +59,7 @@ public partial class PayabliApiClient : IPayabliApiClient
         CheckCapture = new CheckCaptureClient(_client);
         MoneyIn = new MoneyInClient(_client);
         Token = new TokenClient(_client);
+        Session = new SessionClient(_client);
         Subscription = new SubscriptionClient(_client);
         Invoice = new InvoiceClient(_client);
         PaymentLink = new PaymentLinkClient(_client);
@@ -110,6 +111,8 @@ public partial class PayabliApiClient : IPayabliApiClient
     public IMoneyInClient MoneyIn { get; }
 
     public ITokenClient Token { get; }
+
+    public ISessionClient Session { get; }
 
     public ISubscriptionClient Subscription { get; }
 

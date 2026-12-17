@@ -5,38 +5,38 @@ using PayabliApi.Core;
 namespace PayabliApi;
 
 /// <summary>
-/// The result of removing a business address.
+/// A line-item category for the payment.
 /// </summary>
 [Serializable]
-public record BusinessAddressDeletedResponse : IJsonOnDeserialized
+public record PayInSessionPaymentCategory : IJsonOnDeserialized
 {
     [JsonExtensionData]
     private readonly IDictionary<string, JsonElement> _extensionData =
         new Dictionary<string, JsonElement>();
 
     /// <summary>
-    /// Hypermedia links for the business resource.
+    /// The category name.
     /// </summary>
-    [JsonPropertyName("_links")]
-    public required BusinessLinks Links { get; set; }
+    [JsonPropertyName("label")]
+    public string? Label { get; set; }
 
     /// <summary>
-    /// The business reference.
+    /// A description of the category.
     /// </summary>
-    [JsonPropertyName("businessUuid")]
-    public required string BusinessUuid { get; set; }
+    [JsonPropertyName("description")]
+    public string? Description { get; set; }
 
     /// <summary>
-    /// The reference of the removed business address.
+    /// The category amount. Must be greater than 0.
     /// </summary>
-    [JsonPropertyName("businessAddressReference")]
-    public required string BusinessAddressReference { get; set; }
+    [JsonPropertyName("amount")]
+    public double? Amount { get; set; }
 
     /// <summary>
-    /// When the address was removed.
+    /// The quantity for the category.
     /// </summary>
-    [JsonPropertyName("deletedAt")]
-    public required DateTime DeletedAt { get; set; }
+    [JsonPropertyName("qty")]
+    public int? Qty { get; set; }
 
     [JsonIgnore]
     public ReadOnlyAdditionalProperties AdditionalProperties { get; private set; } = new();

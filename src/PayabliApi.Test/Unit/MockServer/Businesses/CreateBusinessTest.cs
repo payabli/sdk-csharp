@@ -25,6 +25,14 @@ public class CreateBusinessTest : BaseMockServerTest
                 "ops@example.com"
               ],
               "merchantCatCode": "5814",
+              "legalAddress": {
+                "addressLine1": "200 Sesame Blvd",
+                "addressLine2": "Suite 150",
+                "cityLocality": "New York",
+                "stateProvince": "NY",
+                "postalCode": "10001",
+                "country": "US"
+              },
               "paymentMethods": [
                 {
                   "type": "bank_account",
@@ -102,6 +110,15 @@ public class CreateBusinessTest : BaseMockServerTest
                 Phone = new List<string>() { "3055551212" },
                 Emails = new List<string>() { "ops@example.com" },
                 MerchantCatCode = "5814",
+                LegalAddress = new LegalAddress
+                {
+                    AddressLine1 = "200 Sesame Blvd",
+                    AddressLine2 = "Suite 150",
+                    CityLocality = "New York",
+                    StateProvince = "NY",
+                    PostalCode = "10001",
+                    Country = "US",
+                },
                 PaymentMethods = new List<BusinessPaymentMethod>()
                 {
                     new BusinessPaymentMethod

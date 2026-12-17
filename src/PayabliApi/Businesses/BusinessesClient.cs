@@ -94,7 +94,7 @@ public partial class BusinessesClient : IBusinessesClient
                 {
                     case 401:
                         throw new UnauthorizedError(
-                            JsonUtils.Deserialize<PayabliErrorBody>(responseBody),
+                            JsonUtils.Deserialize<object>(responseBody),
                             rawResponse: new PayabliApi.RawResponse()
                             {
                                 StatusCode = response.Raw.StatusCode,
@@ -223,7 +223,7 @@ public partial class BusinessesClient : IBusinessesClient
                         );
                     case 401:
                         throw new UnauthorizedError(
-                            JsonUtils.Deserialize<PayabliErrorBody>(responseBody),
+                            JsonUtils.Deserialize<object>(responseBody),
                             rawResponse: new PayabliApi.RawResponse()
                             {
                                 StatusCode = response.Raw.StatusCode,
@@ -354,7 +354,7 @@ public partial class BusinessesClient : IBusinessesClient
                 {
                     case 401:
                         throw new UnauthorizedError(
-                            JsonUtils.Deserialize<PayabliErrorBody>(responseBody),
+                            JsonUtils.Deserialize<object>(responseBody),
                             rawResponse: new PayabliApi.RawResponse()
                             {
                                 StatusCode = response.Raw.StatusCode,
@@ -490,7 +490,7 @@ public partial class BusinessesClient : IBusinessesClient
                 {
                     case 401:
                         throw new UnauthorizedError(
-                            JsonUtils.Deserialize<PayabliErrorBody>(responseBody),
+                            JsonUtils.Deserialize<object>(responseBody),
                             rawResponse: new PayabliApi.RawResponse()
                             {
                                 StatusCode = response.Raw.StatusCode,
@@ -648,7 +648,7 @@ public partial class BusinessesClient : IBusinessesClient
                         );
                     case 401:
                         throw new UnauthorizedError(
-                            JsonUtils.Deserialize<PayabliErrorBody>(responseBody),
+                            JsonUtils.Deserialize<object>(responseBody),
                             rawResponse: new PayabliApi.RawResponse()
                             {
                                 StatusCode = response.Raw.StatusCode,
@@ -779,7 +779,7 @@ public partial class BusinessesClient : IBusinessesClient
                 {
                     case 401:
                         throw new UnauthorizedError(
-                            JsonUtils.Deserialize<PayabliErrorBody>(responseBody),
+                            JsonUtils.Deserialize<object>(responseBody),
                             rawResponse: new PayabliApi.RawResponse()
                             {
                                 StatusCode = response.Raw.StatusCode,
@@ -912,571 +912,7 @@ public partial class BusinessesClient : IBusinessesClient
                 {
                     case 401:
                         throw new UnauthorizedError(
-                            JsonUtils.Deserialize<PayabliErrorBody>(responseBody),
-                            rawResponse: new PayabliApi.RawResponse()
-                            {
-                                StatusCode = response.Raw.StatusCode,
-                                Url =
-                                    response.Raw.RequestMessage?.RequestUri
-                                    ?? new Uri("about:blank"),
-                                Headers = ResponseHeaders.FromHttpResponseMessage(response.Raw),
-                            }
-                        );
-                    case 404:
-                        throw new NotFoundError(
                             JsonUtils.Deserialize<object>(responseBody),
-                            rawResponse: new PayabliApi.RawResponse()
-                            {
-                                StatusCode = response.Raw.StatusCode,
-                                Url =
-                                    response.Raw.RequestMessage?.RequestUri
-                                    ?? new Uri("about:blank"),
-                                Headers = ResponseHeaders.FromHttpResponseMessage(response.Raw),
-                            }
-                        );
-                    case 500:
-                        throw new InternalServerError(
-                            JsonUtils.Deserialize<object>(responseBody),
-                            rawResponse: new PayabliApi.RawResponse()
-                            {
-                                StatusCode = response.Raw.StatusCode,
-                                Url =
-                                    response.Raw.RequestMessage?.RequestUri
-                                    ?? new Uri("about:blank"),
-                                Headers = ResponseHeaders.FromHttpResponseMessage(response.Raw),
-                            }
-                        );
-                }
-            }
-            catch (JsonException)
-            {
-                // unable to map error response, throwing generic error
-            }
-            throw new PayabliApiClientApiException(
-                $"Error with status code {response.StatusCode}",
-                response.StatusCode,
-                responseBody,
-                rawResponse: new PayabliApi.RawResponse()
-                {
-                    StatusCode = response.Raw.StatusCode,
-                    Url = response.Raw.RequestMessage?.RequestUri ?? new Uri("about:blank"),
-                    Headers = ResponseHeaders.FromHttpResponseMessage(response.Raw),
-                }
-            );
-        }
-    }
-
-    private async Task<WithRawResponse<BusinessAddressEnvelope>> CreateBusinessAddressAsyncCore(
-        string businessReference,
-        CreateBusinessAddressRequest request,
-        RequestOptions? options = null,
-        CancellationToken cancellationToken = default
-    )
-    {
-        var _queryString = new PayabliApi.Core.QueryStringBuilder.Builder(capacity: 0)
-            .MergeAdditional(options?.AdditionalQueryParameters)
-            .Build();
-        var _headers = await new PayabliApi.Core.HeadersBuilder.Builder()
-            .Add(_client.Options.Headers)
-            .Add(_client.Options.GetAuthHeadersForEndpoint(new[] { new[] { "BearerAuth" } }))
-            .Add(_client.Options.AdditionalHeaders)
-            .Add(options?.AdditionalHeaders)
-            .BuildAsync()
-            .ConfigureAwait(false);
-        var response = await _client
-            .SendRequestAsync(
-                new JsonRequest
-                {
-                    Method = HttpMethod.Post,
-                    Path = string.Format(
-                        "v2/businesses/{0}/addresses",
-                        ValueConvert.ToPathParameterString(businessReference)
-                    ),
-                    Body = request,
-                    QueryString = _queryString,
-                    Headers = _headers,
-                    ContentType = "application/json",
-                    Options = options,
-                },
-                cancellationToken
-            )
-            .ConfigureAwait(false);
-        if (response.StatusCode is >= 200 and < 400)
-        {
-            var responseBody = await response
-                .Raw.Content.ReadAsStringAsync(cancellationToken)
-                .ConfigureAwait(false);
-            try
-            {
-                var responseData = JsonUtils.Deserialize<BusinessAddressEnvelope>(responseBody)!;
-                return new WithRawResponse<BusinessAddressEnvelope>()
-                {
-                    Data = responseData,
-                    RawResponse = new PayabliApi.RawResponse()
-                    {
-                        StatusCode = response.Raw.StatusCode,
-                        Url = response.Raw.RequestMessage?.RequestUri ?? new Uri("about:blank"),
-                        Headers = ResponseHeaders.FromHttpResponseMessage(response.Raw),
-                    },
-                };
-            }
-            catch (JsonException e)
-            {
-                throw new PayabliApiClientApiException(
-                    "Failed to deserialize response",
-                    response.StatusCode,
-                    responseBody,
-                    e,
-                    rawResponse: new PayabliApi.RawResponse()
-                    {
-                        StatusCode = response.Raw.StatusCode,
-                        Url = response.Raw.RequestMessage?.RequestUri ?? new Uri("about:blank"),
-                        Headers = ResponseHeaders.FromHttpResponseMessage(response.Raw),
-                    }
-                );
-            }
-        }
-        {
-            var responseBody = await response
-                .Raw.Content.ReadAsStringAsync(cancellationToken)
-                .ConfigureAwait(false);
-            try
-            {
-                switch (response.StatusCode)
-                {
-                    case 400:
-                        throw new BadRequestError(
-                            JsonUtils.Deserialize<object>(responseBody),
-                            rawResponse: new PayabliApi.RawResponse()
-                            {
-                                StatusCode = response.Raw.StatusCode,
-                                Url =
-                                    response.Raw.RequestMessage?.RequestUri
-                                    ?? new Uri("about:blank"),
-                                Headers = ResponseHeaders.FromHttpResponseMessage(response.Raw),
-                            }
-                        );
-                    case 401:
-                        throw new UnauthorizedError(
-                            JsonUtils.Deserialize<PayabliErrorBody>(responseBody),
-                            rawResponse: new PayabliApi.RawResponse()
-                            {
-                                StatusCode = response.Raw.StatusCode,
-                                Url =
-                                    response.Raw.RequestMessage?.RequestUri
-                                    ?? new Uri("about:blank"),
-                                Headers = ResponseHeaders.FromHttpResponseMessage(response.Raw),
-                            }
-                        );
-                    case 404:
-                        throw new NotFoundError(
-                            JsonUtils.Deserialize<object>(responseBody),
-                            rawResponse: new PayabliApi.RawResponse()
-                            {
-                                StatusCode = response.Raw.StatusCode,
-                                Url =
-                                    response.Raw.RequestMessage?.RequestUri
-                                    ?? new Uri("about:blank"),
-                                Headers = ResponseHeaders.FromHttpResponseMessage(response.Raw),
-                            }
-                        );
-                    case 500:
-                        throw new InternalServerError(
-                            JsonUtils.Deserialize<object>(responseBody),
-                            rawResponse: new PayabliApi.RawResponse()
-                            {
-                                StatusCode = response.Raw.StatusCode,
-                                Url =
-                                    response.Raw.RequestMessage?.RequestUri
-                                    ?? new Uri("about:blank"),
-                                Headers = ResponseHeaders.FromHttpResponseMessage(response.Raw),
-                            }
-                        );
-                }
-            }
-            catch (JsonException)
-            {
-                // unable to map error response, throwing generic error
-            }
-            throw new PayabliApiClientApiException(
-                $"Error with status code {response.StatusCode}",
-                response.StatusCode,
-                responseBody,
-                rawResponse: new PayabliApi.RawResponse()
-                {
-                    StatusCode = response.Raw.StatusCode,
-                    Url = response.Raw.RequestMessage?.RequestUri ?? new Uri("about:blank"),
-                    Headers = ResponseHeaders.FromHttpResponseMessage(response.Raw),
-                }
-            );
-        }
-    }
-
-    private async Task<WithRawResponse<BusinessAddressEnvelope>> GetBusinessAddressAsyncCore(
-        string businessReference,
-        string businessAddressReference,
-        RequestOptions? options = null,
-        CancellationToken cancellationToken = default
-    )
-    {
-        var _queryString = new PayabliApi.Core.QueryStringBuilder.Builder(capacity: 0)
-            .MergeAdditional(options?.AdditionalQueryParameters)
-            .Build();
-        var _headers = await new PayabliApi.Core.HeadersBuilder.Builder()
-            .Add(_client.Options.Headers)
-            .Add(_client.Options.GetAuthHeadersForEndpoint(new[] { new[] { "BearerAuth" } }))
-            .Add(_client.Options.AdditionalHeaders)
-            .Add(options?.AdditionalHeaders)
-            .BuildAsync()
-            .ConfigureAwait(false);
-        var response = await _client
-            .SendRequestAsync(
-                new JsonRequest
-                {
-                    Method = HttpMethod.Get,
-                    Path = string.Format(
-                        "v2/businesses/{0}/addresses/{1}",
-                        ValueConvert.ToPathParameterString(businessReference),
-                        ValueConvert.ToPathParameterString(businessAddressReference)
-                    ),
-                    QueryString = _queryString,
-                    Headers = _headers,
-                    Options = options,
-                },
-                cancellationToken
-            )
-            .ConfigureAwait(false);
-        if (response.StatusCode is >= 200 and < 400)
-        {
-            var responseBody = await response
-                .Raw.Content.ReadAsStringAsync(cancellationToken)
-                .ConfigureAwait(false);
-            try
-            {
-                var responseData = JsonUtils.Deserialize<BusinessAddressEnvelope>(responseBody)!;
-                return new WithRawResponse<BusinessAddressEnvelope>()
-                {
-                    Data = responseData,
-                    RawResponse = new PayabliApi.RawResponse()
-                    {
-                        StatusCode = response.Raw.StatusCode,
-                        Url = response.Raw.RequestMessage?.RequestUri ?? new Uri("about:blank"),
-                        Headers = ResponseHeaders.FromHttpResponseMessage(response.Raw),
-                    },
-                };
-            }
-            catch (JsonException e)
-            {
-                throw new PayabliApiClientApiException(
-                    "Failed to deserialize response",
-                    response.StatusCode,
-                    responseBody,
-                    e,
-                    rawResponse: new PayabliApi.RawResponse()
-                    {
-                        StatusCode = response.Raw.StatusCode,
-                        Url = response.Raw.RequestMessage?.RequestUri ?? new Uri("about:blank"),
-                        Headers = ResponseHeaders.FromHttpResponseMessage(response.Raw),
-                    }
-                );
-            }
-        }
-        {
-            var responseBody = await response
-                .Raw.Content.ReadAsStringAsync(cancellationToken)
-                .ConfigureAwait(false);
-            try
-            {
-                switch (response.StatusCode)
-                {
-                    case 401:
-                        throw new UnauthorizedError(
-                            JsonUtils.Deserialize<PayabliErrorBody>(responseBody),
-                            rawResponse: new PayabliApi.RawResponse()
-                            {
-                                StatusCode = response.Raw.StatusCode,
-                                Url =
-                                    response.Raw.RequestMessage?.RequestUri
-                                    ?? new Uri("about:blank"),
-                                Headers = ResponseHeaders.FromHttpResponseMessage(response.Raw),
-                            }
-                        );
-                    case 404:
-                        throw new NotFoundError(
-                            JsonUtils.Deserialize<object>(responseBody),
-                            rawResponse: new PayabliApi.RawResponse()
-                            {
-                                StatusCode = response.Raw.StatusCode,
-                                Url =
-                                    response.Raw.RequestMessage?.RequestUri
-                                    ?? new Uri("about:blank"),
-                                Headers = ResponseHeaders.FromHttpResponseMessage(response.Raw),
-                            }
-                        );
-                    case 500:
-                        throw new InternalServerError(
-                            JsonUtils.Deserialize<object>(responseBody),
-                            rawResponse: new PayabliApi.RawResponse()
-                            {
-                                StatusCode = response.Raw.StatusCode,
-                                Url =
-                                    response.Raw.RequestMessage?.RequestUri
-                                    ?? new Uri("about:blank"),
-                                Headers = ResponseHeaders.FromHttpResponseMessage(response.Raw),
-                            }
-                        );
-                }
-            }
-            catch (JsonException)
-            {
-                // unable to map error response, throwing generic error
-            }
-            throw new PayabliApiClientApiException(
-                $"Error with status code {response.StatusCode}",
-                response.StatusCode,
-                responseBody,
-                rawResponse: new PayabliApi.RawResponse()
-                {
-                    StatusCode = response.Raw.StatusCode,
-                    Url = response.Raw.RequestMessage?.RequestUri ?? new Uri("about:blank"),
-                    Headers = ResponseHeaders.FromHttpResponseMessage(response.Raw),
-                }
-            );
-        }
-    }
-
-    private async Task<
-        WithRawResponse<BusinessAddressDeletedEnvelope>
-    > DeleteBusinessAddressAsyncCore(
-        string businessReference,
-        string businessAddressReference,
-        RequestOptions? options = null,
-        CancellationToken cancellationToken = default
-    )
-    {
-        var _queryString = new PayabliApi.Core.QueryStringBuilder.Builder(capacity: 0)
-            .MergeAdditional(options?.AdditionalQueryParameters)
-            .Build();
-        var _headers = await new PayabliApi.Core.HeadersBuilder.Builder()
-            .Add(_client.Options.Headers)
-            .Add(_client.Options.GetAuthHeadersForEndpoint(new[] { new[] { "BearerAuth" } }))
-            .Add(_client.Options.AdditionalHeaders)
-            .Add(options?.AdditionalHeaders)
-            .BuildAsync()
-            .ConfigureAwait(false);
-        var response = await _client
-            .SendRequestAsync(
-                new JsonRequest
-                {
-                    Method = HttpMethod.Delete,
-                    Path = string.Format(
-                        "v2/businesses/{0}/addresses/{1}",
-                        ValueConvert.ToPathParameterString(businessReference),
-                        ValueConvert.ToPathParameterString(businessAddressReference)
-                    ),
-                    QueryString = _queryString,
-                    Headers = _headers,
-                    Options = options,
-                },
-                cancellationToken
-            )
-            .ConfigureAwait(false);
-        if (response.StatusCode is >= 200 and < 400)
-        {
-            var responseBody = await response
-                .Raw.Content.ReadAsStringAsync(cancellationToken)
-                .ConfigureAwait(false);
-            try
-            {
-                var responseData = JsonUtils.Deserialize<BusinessAddressDeletedEnvelope>(
-                    responseBody
-                )!;
-                return new WithRawResponse<BusinessAddressDeletedEnvelope>()
-                {
-                    Data = responseData,
-                    RawResponse = new PayabliApi.RawResponse()
-                    {
-                        StatusCode = response.Raw.StatusCode,
-                        Url = response.Raw.RequestMessage?.RequestUri ?? new Uri("about:blank"),
-                        Headers = ResponseHeaders.FromHttpResponseMessage(response.Raw),
-                    },
-                };
-            }
-            catch (JsonException e)
-            {
-                throw new PayabliApiClientApiException(
-                    "Failed to deserialize response",
-                    response.StatusCode,
-                    responseBody,
-                    e,
-                    rawResponse: new PayabliApi.RawResponse()
-                    {
-                        StatusCode = response.Raw.StatusCode,
-                        Url = response.Raw.RequestMessage?.RequestUri ?? new Uri("about:blank"),
-                        Headers = ResponseHeaders.FromHttpResponseMessage(response.Raw),
-                    }
-                );
-            }
-        }
-        {
-            var responseBody = await response
-                .Raw.Content.ReadAsStringAsync(cancellationToken)
-                .ConfigureAwait(false);
-            try
-            {
-                switch (response.StatusCode)
-                {
-                    case 401:
-                        throw new UnauthorizedError(
-                            JsonUtils.Deserialize<PayabliErrorBody>(responseBody),
-                            rawResponse: new PayabliApi.RawResponse()
-                            {
-                                StatusCode = response.Raw.StatusCode,
-                                Url =
-                                    response.Raw.RequestMessage?.RequestUri
-                                    ?? new Uri("about:blank"),
-                                Headers = ResponseHeaders.FromHttpResponseMessage(response.Raw),
-                            }
-                        );
-                    case 404:
-                        throw new NotFoundError(
-                            JsonUtils.Deserialize<object>(responseBody),
-                            rawResponse: new PayabliApi.RawResponse()
-                            {
-                                StatusCode = response.Raw.StatusCode,
-                                Url =
-                                    response.Raw.RequestMessage?.RequestUri
-                                    ?? new Uri("about:blank"),
-                                Headers = ResponseHeaders.FromHttpResponseMessage(response.Raw),
-                            }
-                        );
-                    case 500:
-                        throw new InternalServerError(
-                            JsonUtils.Deserialize<object>(responseBody),
-                            rawResponse: new PayabliApi.RawResponse()
-                            {
-                                StatusCode = response.Raw.StatusCode,
-                                Url =
-                                    response.Raw.RequestMessage?.RequestUri
-                                    ?? new Uri("about:blank"),
-                                Headers = ResponseHeaders.FromHttpResponseMessage(response.Raw),
-                            }
-                        );
-                }
-            }
-            catch (JsonException)
-            {
-                // unable to map error response, throwing generic error
-            }
-            throw new PayabliApiClientApiException(
-                $"Error with status code {response.StatusCode}",
-                response.StatusCode,
-                responseBody,
-                rawResponse: new PayabliApi.RawResponse()
-                {
-                    StatusCode = response.Raw.StatusCode,
-                    Url = response.Raw.RequestMessage?.RequestUri ?? new Uri("about:blank"),
-                    Headers = ResponseHeaders.FromHttpResponseMessage(response.Raw),
-                }
-            );
-        }
-    }
-
-    private async Task<WithRawResponse<BusinessAddressEnvelope>> UpdateBusinessAddressAsyncCore(
-        string businessReference,
-        string businessAddressReference,
-        UpdateBusinessAddressRequest request,
-        RequestOptions? options = null,
-        CancellationToken cancellationToken = default
-    )
-    {
-        var _queryString = new PayabliApi.Core.QueryStringBuilder.Builder(capacity: 0)
-            .MergeAdditional(options?.AdditionalQueryParameters)
-            .Build();
-        var _headers = await new PayabliApi.Core.HeadersBuilder.Builder()
-            .Add(_client.Options.Headers)
-            .Add(_client.Options.GetAuthHeadersForEndpoint(new[] { new[] { "BearerAuth" } }))
-            .Add(_client.Options.AdditionalHeaders)
-            .Add(options?.AdditionalHeaders)
-            .BuildAsync()
-            .ConfigureAwait(false);
-        var response = await _client
-            .SendRequestAsync(
-                new JsonRequest
-                {
-                    Method = HttpMethodExtensions.Patch,
-                    Path = string.Format(
-                        "v2/businesses/{0}/addresses/{1}",
-                        ValueConvert.ToPathParameterString(businessReference),
-                        ValueConvert.ToPathParameterString(businessAddressReference)
-                    ),
-                    Body = request,
-                    QueryString = _queryString,
-                    Headers = _headers,
-                    ContentType = "application/json",
-                    Options = options,
-                },
-                cancellationToken
-            )
-            .ConfigureAwait(false);
-        if (response.StatusCode is >= 200 and < 400)
-        {
-            var responseBody = await response
-                .Raw.Content.ReadAsStringAsync(cancellationToken)
-                .ConfigureAwait(false);
-            try
-            {
-                var responseData = JsonUtils.Deserialize<BusinessAddressEnvelope>(responseBody)!;
-                return new WithRawResponse<BusinessAddressEnvelope>()
-                {
-                    Data = responseData,
-                    RawResponse = new PayabliApi.RawResponse()
-                    {
-                        StatusCode = response.Raw.StatusCode,
-                        Url = response.Raw.RequestMessage?.RequestUri ?? new Uri("about:blank"),
-                        Headers = ResponseHeaders.FromHttpResponseMessage(response.Raw),
-                    },
-                };
-            }
-            catch (JsonException e)
-            {
-                throw new PayabliApiClientApiException(
-                    "Failed to deserialize response",
-                    response.StatusCode,
-                    responseBody,
-                    e,
-                    rawResponse: new PayabliApi.RawResponse()
-                    {
-                        StatusCode = response.Raw.StatusCode,
-                        Url = response.Raw.RequestMessage?.RequestUri ?? new Uri("about:blank"),
-                        Headers = ResponseHeaders.FromHttpResponseMessage(response.Raw),
-                    }
-                );
-            }
-        }
-        {
-            var responseBody = await response
-                .Raw.Content.ReadAsStringAsync(cancellationToken)
-                .ConfigureAwait(false);
-            try
-            {
-                switch (response.StatusCode)
-                {
-                    case 400:
-                        throw new BadRequestError(
-                            JsonUtils.Deserialize<object>(responseBody),
-                            rawResponse: new PayabliApi.RawResponse()
-                            {
-                                StatusCode = response.Raw.StatusCode,
-                                Url =
-                                    response.Raw.RequestMessage?.RequestUri
-                                    ?? new Uri("about:blank"),
-                                Headers = ResponseHeaders.FromHttpResponseMessage(response.Raw),
-                            }
-                        );
-                    case 401:
-                        throw new UnauthorizedError(
-                            JsonUtils.Deserialize<PayabliErrorBody>(responseBody),
                             rawResponse: new PayabliApi.RawResponse()
                             {
                                 StatusCode = response.Raw.StatusCode,
@@ -1607,7 +1043,7 @@ public partial class BusinessesClient : IBusinessesClient
                 {
                     case 401:
                         throw new UnauthorizedError(
-                            JsonUtils.Deserialize<PayabliErrorBody>(responseBody),
+                            JsonUtils.Deserialize<object>(responseBody),
                             rawResponse: new PayabliApi.RawResponse()
                             {
                                 StatusCode = response.Raw.StatusCode,
@@ -1753,7 +1189,7 @@ public partial class BusinessesClient : IBusinessesClient
                         );
                     case 401:
                         throw new UnauthorizedError(
-                            JsonUtils.Deserialize<PayabliErrorBody>(responseBody),
+                            JsonUtils.Deserialize<object>(responseBody),
                             rawResponse: new PayabliApi.RawResponse()
                             {
                                 StatusCode = response.Raw.StatusCode,
@@ -1886,7 +1322,7 @@ public partial class BusinessesClient : IBusinessesClient
                 {
                     case 401:
                         throw new UnauthorizedError(
-                            JsonUtils.Deserialize<PayabliErrorBody>(responseBody),
+                            JsonUtils.Deserialize<object>(responseBody),
                             rawResponse: new PayabliApi.RawResponse()
                             {
                                 StatusCode = response.Raw.StatusCode,
@@ -1993,7 +1429,7 @@ public partial class BusinessesClient : IBusinessesClient
                 {
                     case 401:
                         throw new UnauthorizedError(
-                            JsonUtils.Deserialize<PayabliErrorBody>(responseBody),
+                            JsonUtils.Deserialize<object>(responseBody),
                             rawResponse: new PayabliApi.RawResponse()
                             {
                                 StatusCode = response.Raw.StatusCode,
@@ -2141,7 +1577,7 @@ public partial class BusinessesClient : IBusinessesClient
                         );
                     case 401:
                         throw new UnauthorizedError(
-                            JsonUtils.Deserialize<PayabliErrorBody>(responseBody),
+                            JsonUtils.Deserialize<object>(responseBody),
                             rawResponse: new PayabliApi.RawResponse()
                             {
                                 StatusCode = response.Raw.StatusCode,
@@ -2231,6 +1667,15 @@ public partial class BusinessesClient : IBusinessesClient
     ///         Phone = new List&lt;string&gt;() { "3055551212" },
     ///         Emails = new List&lt;string&gt;() { "ops@example.com" },
     ///         MerchantCatCode = "5814",
+    ///         LegalAddress = new LegalAddress
+    ///         {
+    ///             AddressLine1 = "200 Sesame Blvd",
+    ///             AddressLine2 = "Suite 150",
+    ///             CityLocality = "New York",
+    ///             StateProvince = "NY",
+    ///             PostalCode = "10001",
+    ///             Country = "US",
+    ///         },
     ///         PaymentMethods = new List&lt;BusinessPaymentMethod&gt;()
     ///         {
     ///             new BusinessPaymentMethod
@@ -2314,7 +1759,9 @@ public partial class BusinessesClient : IBusinessesClient
     }
 
     /// <summary>
-    /// Applies a partial update to a business. Send only the fields you want to change.
+    /// Applies a partial update to a business. Send only the fields you want
+    /// to change. To change the business's legal address, send
+    /// `legalAddress` with the parts you want to change.
     /// </summary>
     /// <example><code>
     /// await client.Businesses.UpdateBusinessAsync(
@@ -2352,7 +1799,14 @@ public partial class BusinessesClient : IBusinessesClient
     }
 
     /// <summary>
-    /// Lists the addresses on a business. Each address is identified by its `businessAddressReference`.
+    /// Returns the business's legal address and the addresses that belong to
+    /// each of its locations (paypoints). Only locations that have their own
+    /// addresses are listed, oldest first. The response isn't paged.
+    ///
+    /// To change the legal address, use
+    /// [Update a business](/developers/api-reference/businesses/update-a-business)
+    /// with `legalAddress`. To manage one location's addresses, use
+    /// [Replace a paypoint's addresses](/developers/api-reference/paypoints/replace-paypoint-addresses).
     /// </summary>
     /// <example><code>
     /// await client.Businesses.ListBusinessAddressesAsync("019fed1a-3d6e-75d3-a81e-cba3874b0a55");
@@ -2365,117 +1819,6 @@ public partial class BusinessesClient : IBusinessesClient
     {
         return new WithRawResponseTask<BusinessAddressListEnvelope>(
             ListBusinessAddressesAsyncCore(businessReference, options, cancellationToken)
-        );
-    }
-
-    /// <summary>
-    /// Adds an address to a business. Returns the new address and its `businessAddressReference`.
-    /// </summary>
-    /// <example><code>
-    /// await client.Businesses.CreateBusinessAddressAsync(
-    ///     "019fed1a-3d6e-75d3-a81e-cba3874b0a55",
-    ///     new CreateBusinessAddressRequest
-    ///     {
-    ///         Type = AddressType.Mailing,
-    ///         Location = BusinessAddressLocation.Warehouse,
-    ///         AddressLine1 = "202 Warehouse Ln",
-    ///         CityLocality = "Austin",
-    ///         StateProvince = "TX",
-    ///         PostalCode = "73302",
-    ///         Country = "US",
-    ///     }
-    /// );
-    /// </code></example>
-    public WithRawResponseTask<BusinessAddressEnvelope> CreateBusinessAddressAsync(
-        string businessReference,
-        CreateBusinessAddressRequest request,
-        RequestOptions? options = null,
-        CancellationToken cancellationToken = default
-    )
-    {
-        return new WithRawResponseTask<BusinessAddressEnvelope>(
-            CreateBusinessAddressAsyncCore(businessReference, request, options, cancellationToken)
-        );
-    }
-
-    /// <summary>
-    /// Retrieves a single business address by its `businessAddressReference`.
-    /// </summary>
-    /// <example><code>
-    /// await client.Businesses.GetBusinessAddressAsync(
-    ///     "019fed1a-3d6e-75d3-a81e-cba3874b0a55",
-    ///     "019fed1a-84a6-7043-a6c0-e8aa2d4bec36"
-    /// );
-    /// </code></example>
-    public WithRawResponseTask<BusinessAddressEnvelope> GetBusinessAddressAsync(
-        string businessReference,
-        string businessAddressReference,
-        RequestOptions? options = null,
-        CancellationToken cancellationToken = default
-    )
-    {
-        return new WithRawResponseTask<BusinessAddressEnvelope>(
-            GetBusinessAddressAsyncCore(
-                businessReference,
-                businessAddressReference,
-                options,
-                cancellationToken
-            )
-        );
-    }
-
-    /// <summary>
-    /// Removes an address from a business.
-    /// </summary>
-    /// <example><code>
-    /// await client.Businesses.DeleteBusinessAddressAsync(
-    ///     "019fed1a-3d6e-75d3-a81e-cba3874b0a55",
-    ///     "019fed1a-67d6-768a-b4cc-29d4299e21d9"
-    /// );
-    /// </code></example>
-    public WithRawResponseTask<BusinessAddressDeletedEnvelope> DeleteBusinessAddressAsync(
-        string businessReference,
-        string businessAddressReference,
-        RequestOptions? options = null,
-        CancellationToken cancellationToken = default
-    )
-    {
-        return new WithRawResponseTask<BusinessAddressDeletedEnvelope>(
-            DeleteBusinessAddressAsyncCore(
-                businessReference,
-                businessAddressReference,
-                options,
-                cancellationToken
-            )
-        );
-    }
-
-    /// <summary>
-    /// Applies a partial update to a business address. Send only the fields you want to change; omitted fields are kept.
-    /// </summary>
-    /// <example><code>
-    /// await client.Businesses.UpdateBusinessAddressAsync(
-    ///     "019fed1a-3d6e-75d3-a81e-cba3874b0a55",
-    ///     "019fed1a-67d6-768a-b4cc-29d4299e21d9",
-    ///     new UpdateBusinessAddressRequest { Type = AddressType.Billing }
-    /// );
-    /// </code></example>
-    public WithRawResponseTask<BusinessAddressEnvelope> UpdateBusinessAddressAsync(
-        string businessReference,
-        string businessAddressReference,
-        UpdateBusinessAddressRequest request,
-        RequestOptions? options = null,
-        CancellationToken cancellationToken = default
-    )
-    {
-        return new WithRawResponseTask<BusinessAddressEnvelope>(
-            UpdateBusinessAddressAsyncCore(
-                businessReference,
-                businessAddressReference,
-                request,
-                options,
-                cancellationToken
-            )
         );
     }
 

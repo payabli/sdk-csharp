@@ -5,26 +5,26 @@ using PayabliApi.Core;
 namespace PayabliApi;
 
 /// <summary>
-/// Hypermedia links for a business address resource.
+/// Hypermedia links for a location's addresses.
 /// </summary>
 [Serializable]
-public record BusinessAddressLinks : IJsonOnDeserialized
+public record PaypointAddressLinks : IJsonOnDeserialized
 {
     [JsonExtensionData]
     private readonly IDictionary<string, JsonElement> _extensionData =
         new Dictionary<string, JsonElement>();
 
     /// <summary>
-    /// Relative path to the business address resource.
+    /// Relative path to the location's addresses.
     /// </summary>
     [JsonPropertyName("self")]
     public string? Self { get; set; }
 
     /// <summary>
-    /// Relative path to the business that owns the address.
+    /// Relative path to the paypoint.
     /// </summary>
-    [JsonPropertyName("business")]
-    public string? Business { get; set; }
+    [JsonPropertyName("paypoint")]
+    public string? Paypoint { get; set; }
 
     [JsonIgnore]
     public ReadOnlyAdditionalProperties AdditionalProperties { get; private set; } = new();

@@ -30,6 +30,21 @@ public record PayLinkDataOut
     [JsonIgnore]
     public string? AmountFixed { get; set; }
 
+    /// <summary>
+    /// The date the payment link expires, in `YYYY-MM-DD` format. It must be
+    /// after today (UTC), or the request fails with `Expiration date must be
+    /// in the future.` The link expires at the start of that day, so a vendor can
+    /// use it through the day before. To keep a link open through a given
+    /// day, set `expirationDate` to the day after.
+    ///
+    /// If you leave it out and Payabli emails the link, Payabli sets the
+    /// link to expire 30 days after the send. If
+    /// you leave it out and Payabli never emails the link, the link doesn't
+    /// expire.
+    /// </summary>
+    [JsonIgnore]
+    public string? ExpirationDate { get; set; }
+
     [JsonIgnore]
     public required PaymentPageRequestBodyOut Body { get; set; }
 

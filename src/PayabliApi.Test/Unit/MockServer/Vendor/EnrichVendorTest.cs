@@ -222,7 +222,12 @@ public class EnrichVendorTest : BaseMockServerTest
                     "achAccepted": "unable to determine",
                     "checkAccepted": "yes"
                   }
-                }
+                },
+                "fieldsUpdated": [],
+                "fieldsSkipped": [
+                  "Address1",
+                  "Zip"
+                ]
               }
             }
             """;
@@ -253,6 +258,91 @@ public class EnrichVendorTest : BaseMockServerTest
                 Scope = new List<string>() { "web_search" },
                 ApplyEnrichmentData = true,
                 FallbackMethod = "check",
+            }
+        );
+        JsonAssert.AreEqual(response, mockResponse);
+    }
+
+    [NUnit.Framework.Test]
+    public async Task MockServerTest_4()
+    {
+        const string requestJson = """
+            {
+              "vendorId": 456,
+              "scope": [
+                "web_search"
+              ],
+              "applyEnrichmentData": true,
+              "overwriteExistingData": true
+            }
+            """;
+
+        const string mockResponse = """
+            {
+              "isSuccess": true,
+              "responseCode": 1,
+              "responseText": "Success",
+              "responseData": {
+                "enrichmentId": "enrich-456-1c6c2b50",
+                "status": "completed",
+                "stagesTriggered": [
+                  "web_search"
+                ],
+                "vendorPayoutReady": true,
+                "enrichmentData": {
+                  "webSearch": {
+                    "phone": "5555550200",
+                    "phoneType": "main",
+                    "email": "ap@greenfield-landscaping.com",
+                    "emailType": "billing",
+                    "street": "456 Commerce Blvd",
+                    "city": "Indianapolis",
+                    "state": "IN",
+                    "zipCode": "46201",
+                    "country": "US",
+                    "addressType": "business",
+                    "paymentLink": "https://greenfield-landscaping.com/pay",
+                    "paymentLinkType": "payment_portal",
+                    "cardAccepted": "yes",
+                    "achAccepted": "unable to determine",
+                    "checkAccepted": "yes"
+                  }
+                },
+                "fieldsUpdated": [
+                  "Address1",
+                  "Zip"
+                ],
+                "fieldsSkipped": []
+              }
+            }
+            """;
+
+        Server
+            .Given(
+                WireMock
+                    .RequestBuilders.Request.Create()
+                    .WithPath("/Vendor/enrich/8cfec329267")
+                    .WithHeader("Authorization", "*")
+                    .WithHeader("requestToken", "*", WireMock.Matchers.MatchBehaviour.RejectOnMatch)
+                    .WithHeader("Content-Type", "application/json")
+                    .UsingPost()
+                    .WithBodyAsJson(requestJson)
+            )
+            .RespondWith(
+                WireMock
+                    .ResponseBuilders.Response.Create()
+                    .WithStatusCode(200)
+                    .WithBody(mockResponse)
+            );
+
+        var response = await Client.Vendor.EnrichVendorAsync(
+            "8cfec329267",
+            new VendorEnrichRequest
+            {
+                VendorId = 456,
+                Scope = new List<string>() { "web_search" },
+                ApplyEnrichmentData = true,
+                OverwriteExistingData = true,
             }
         );
         JsonAssert.AreEqual(response, mockResponse);

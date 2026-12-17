@@ -5,23 +5,35 @@ using PayabliApi.Core;
 namespace PayabliApi;
 
 /// <summary>
-/// An address associated with a business.
+/// One of a location's own addresses.
 /// </summary>
 [Serializable]
-public record BusinessAddress : IJsonOnDeserialized
+public record PaypointAddressResponse : IJsonOnDeserialized
 {
     [JsonExtensionData]
     private readonly IDictionary<string, JsonElement> _extensionData =
         new Dictionary<string, JsonElement>();
 
     /// <summary>
+    /// The reference of the location's own address.
+    /// </summary>
+    [JsonPropertyName("paypointAddressReference")]
+    public string? PaypointAddressReference { get; set; }
+
+    /// <summary>
+    /// Not used on a location's own address. Always `null`.
+    /// </summary>
+    [JsonPropertyName("businessAddressReference")]
+    public string? BusinessAddressReference { get; set; }
+
+    /// <summary>
     /// The address role.
     /// </summary>
     [JsonPropertyName("type")]
-    public AddressType? Type { get; set; }
+    public PaypointAddressType? Type { get; set; }
 
     /// <summary>
-    /// The physical use of the address. Defaults to `other`.
+    /// The physical use of the address.
     /// </summary>
     [JsonPropertyName("location")]
     public BusinessAddressLocation? Location { get; set; }

@@ -16,6 +16,8 @@ public partial interface IPaymentLinkClient
 
     /// <summary>
     /// Generates a payment link for a bill from the bill ID. The vendor receives a secure page where they can select their preferred payment method (ACH, virtual card, or check) and complete the payment.
+    ///
+    /// You can't generate a payment link for a recurring bill (`mode` is `1`), because its autopay pays it. The request returns `400`.
     /// </summary>
     WithRawResponseTask<PayabliApiResponsePaymentLinks> AddPayLinkFromBillAsync(
         int billId,
@@ -25,7 +27,13 @@ public partial interface IPaymentLinkClient
     );
 
     /// <summary>
-    /// Deletes a payment link by ID.
+    /// Deletes a payment link by ID. Deleting is permanent.
+    ///
+    /// For a vendor payment link, deleting it also removes the link from its
+    /// bill, if the bill is still active or approved, so you can create a new
+    /// payment link for that bill. Sending `status: Deleted` to
+    /// `PATCH /PaymentLink/out/{paylinkId}` does the same thing. To stop a
+    /// vendor payment link but keep it on the bill, cancel it instead.
     /// </summary>
     WithRawResponseTask<PayabliApiResponsePaymentLinks> DeletePayLinkFromIdAsync(
         string payLinkId,
@@ -84,6 +92,19 @@ public partial interface IPaymentLinkClient
     /// the first send. Sends through the send and push endpoints share this
     /// limit, and only sends that go out count toward it. Further sends
     /// return `429 Too Many Requests` until the 24-hour window ends.
+    ///
+    /// For a vendor payment link:
+    ///
+    /// - Payabli doesn't resend a link automatically. The link is emailed
+    ///   only when you create it with `mail2` or call this endpoint.
+    ///   `POST /PaymentLink/push/{payLinkId}` doesn't accept vendor payment
+    ///   links.
+    /// - You can't send an expired link. The request fails with `Payment
+    ///   link is expired`. Reactivate the link with a new `expirationDate`
+    ///   through `PATCH /PaymentLink/out/{paylinkId}`, then send it.
+    /// - If the link has no expiration date, sending it sets the link to
+    ///   expire 30 days after the send. Sending
+    ///   doesn't change an expiration date that's still in the future.
     /// </summary>
     WithRawResponseTask<PayabliApiResponsePaymentLinks> SendPayLinkFromIdAsync(
         string payLinkId,
@@ -104,6 +125,8 @@ public partial interface IPaymentLinkClient
 
     /// <summary>
     /// Generates a vendor payment link for a specific bill lot number. This allows you to pay all bills with the same lot number for a vendor with a single payment link.
+    ///
+    /// The link leaves out recurring bills (`mode` is `1`), because their autopays pay them.
     /// </summary>
     WithRawResponseTask<PayabliApiResponsePaymentLinks> AddPayLinkFromBillLotNumberAsync(
         string lotNumber,
@@ -113,7 +136,46 @@ public partial interface IPaymentLinkClient
     );
 
     /// <summary>
-    /// Partially updates a Pay Out payment link's content, expiration date, and/or status. Use this to modify the payment page configuration, extend or change the expiration, or cancel a link. Updating the expiration date of an expired link reactivates it to Active status.
+    /// Generates one vendor payment link that pays 2 to 50 bills from the
+    /// same vendor in one paypoint. The link amount is the sum of the bills'
+    /// net amounts, and the vendor page lists the bills by due date.
+    ///
+    /// Every bill must be Active or Approved, have a net amount above 0, and
+    /// not already be covered by another active vendor link. Recurring bills
+    /// can't be part of a vendor link, and the vendor must be active. A bill
+    /// whose earlier vendor link has the Expired status can be included.
+    ///
+    /// The request stops at the first rule a bill fails and returns HTTP
+    /// `400`. Fewer than 2 or more than 50 distinct bill IDs, a recurring
+    /// bill, and bills from different vendors return response code `0`. A
+    /// bill that doesn't exist in the paypoint or isn't Active or Approved
+    /// returns `3410`, an inactive vendor returns `3409`, and a bill already
+    /// on another active link returns `3413`. The reason is in
+    /// `responseData.explanation`.
+    ///
+    /// Payabli checks the bills again each time the link is opened or sent.
+    /// If a bill was deleted or changed its status, amount, or vendor, moved
+    /// to another vendor link, or became a recurring bill, both fail with
+    /// response code `3411`. Undoing the change makes the link work again.
+    /// Otherwise, delete the link and generate a new one.
+    /// </summary>
+    WithRawResponseTask<PayabliApiResponsePaymentLinks> AddPayLinkFromBillsAsync(
+        PayLinkDataMultipleBills request,
+        RequestOptions? options = null,
+        CancellationToken cancellationToken = default
+    );
+
+    /// <summary>
+    /// Partially updates one or more of a Pay Out payment link's content, expiration date, or status. Use this to modify the payment page configuration, extend or change the expiration, or cancel a link.
+    ///
+    /// A link can only move between statuses as follows:
+    ///
+    /// - `Active` can change to `Expired`, `Canceled`, or `Deleted`.
+    /// - `Expired` can change to `Active`, by sending a new `expirationDate`, or to `Deleted`.
+    /// - `Canceled` can only change to `Deleted`. Canceling is permanent, and the link stays tied to its bill.
+    /// - `Deleted` is final. Deleting removes the link from its bill, if the bill is still active or approved, the same as `DELETE /PaymentLink/{payLinkId}`.
+    ///
+    /// Sending a new `expirationDate` for an expired link reactivates it to `Active`, so you don't need to send `status`. Reactivation fails if the bill already has another active payment link.
     /// </summary>
     WithRawResponseTask<PayabliApiResponsePaymentLinks> PatchOutPaymentLinkAsync(
         string paylinkId,

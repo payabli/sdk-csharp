@@ -103,13 +103,13 @@ public record UpdateBusinessRequest
     public IEnumerable<UpdateBusinessRequestOperatingSeasonsItem>? OperatingSeasons { get; set; }
 
     /// <summary>
-    /// A non-empty `addressDetails` is rejected on update. Manage a business's
-    /// addresses through the `/v2/businesses/{businessReference}/addresses`
-    /// endpoints instead. An omitted field or an empty array is accepted as
-    /// "no address change requested."
+    /// Changes to the business's legal address. Send only the parts you
+    /// want to change, and Payabli merges them over the stored legal
+    /// address. A request that sends `addressDetails` returns `400`. An
+    /// explicit `"addressDetails": null` is accepted.
     /// </summary>
-    [JsonPropertyName("addressDetails")]
-    public IEnumerable<BusinessAddress>? AddressDetails { get; set; }
+    [JsonPropertyName("legalAddress")]
+    public LegalAddressUpdate? LegalAddress { get; set; }
 
     /// <summary>
     /// The bank accounts and cards attached to the business.

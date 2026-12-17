@@ -15,7 +15,9 @@ public record BillOutDataScheduledOptions : IJsonOnDeserialized
         new Dictionary<string, JsonElement>();
 
     /// <summary>
-    /// The ID of the stored payment method to use for the bill.
+    /// The ID of the stored payment method that the recurring bill's
+    /// autopay uses. When it's not sent, the autopay uses the vendor's
+    /// preferred payment method.
     /// </summary>
     [JsonPropertyName("storedMethodId")]
     public string? StoredMethodId { get; set; }

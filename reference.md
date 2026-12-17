@@ -175,7 +175,18 @@ await client.Bill.GetBillAsync(285);
 <dl>
 <dd>
 
-Updates a bill by ID.
+Updates a bill by ID. Only unpaid bills with an Active status can be updated.
+
+When the bill is a recurring bill (`mode` is `1`), changing its total amount (`totalAmount`), due date, frequency, or end date also updates its autopay. Changing only `netAmount` doesn't change the autopay's amount. A paused autopay stays paused. Other changes, such as comments, don't affect the autopay. A schedule change needs a due date after today and an end date after the due date, or the request returns error `3211`. An end date that isn't after today returns error `3408`.
+
+Changing `mode` has these effects:
+
+- Setting `mode` to `1` creates the bill's autopay and removes the bill's own vendor links. If the bill is part of a vendor link that covers other payable bills, the request returns `400`. Delete that vendor link first.
+- Setting `mode` to `0` deletes the bill's autopay. Canceling the bill by setting `status` to `-99` also deletes it.
+
+You can't change the vendor of a recurring bill. Sending a different vendor returns `400`. To pay a different vendor, delete the bill and create a new one.
+
+If the autopay can't be updated, the request returns an error and the bill isn't saved. See [Recurring bills](/guides/pay-out-autopays-overview#recurring-bills).
 </dd>
 </dl>
 </dd>
@@ -241,6 +252,8 @@ await client.Bill.EditBillAsync(
 <dd>
 
 Deletes a bill by ID.
+
+When the bill is a recurring bill (`mode` is `1`), Payabli deletes its autopay first. If the autopay can't be deleted, the bill isn't deleted either.
 </dd>
 </dl>
 </dd>
@@ -877,7 +890,7 @@ await client.Customer.AddCustomerAsync(
 <dl>
 <dd>
 
-Retrieves a customer's record and details.
+Retrieves a customer's record and details. With a public API token or a temporary token, personal fields return `null`. See [API tokens](/developers/api-tokens#personal-data-and-public-or-temporary-tokens).
 </dd>
 </dl>
 </dd>
@@ -1530,7 +1543,7 @@ await client.MoneyIn.CreditAsync(
 <dl>
 <dd>
 
-Retrieve a processed transaction's details.
+Retrieve a processed transaction's details. With a public API token or a temporary token, personal fields return `null`. See [API tokens](/developers/api-tokens#personal-data-and-public-or-temporary-tokens).
 </dd>
 </dl>
 </dd>
@@ -2578,6 +2591,113 @@ await client.Token.CreateServerSideTokenAsync(
 </dl>
 </details>
 
+## Session
+<details><summary><code>client.Session.<a href="/src/PayabliApi/Session/SessionClient.cs">InitSessionAsync</a>(entry, InitSessionRequest { ... }) -> WithRawResponseTask&lt;SessionInitResponse&gt;</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Initializes an embedded component session with the specified
+configuration. Call it from your server right before you show the
+component, then send the response's `data` object to your page
+unchanged and pass it to the components SDK. See the
+[Embedded components overview](/guides/embedded-components-overview)
+for the full architecture.
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```csharp
+await client.Session.InitSessionAsync(
+    "8cfec329267",
+    new InitSessionRequest
+    {
+        EntryPoint = "8cfec329267",
+        AllowedParentOrigins = new List<string>() { "https://checkout.example.com" },
+        Components = new List<SessionComponent>()
+        {
+            new SessionComponent
+            {
+                Type = SessionComponentType.Payin,
+                Config = new PayInSessionConfig
+                {
+                    Operation = PayInSessionConfigOperation.Pay,
+                    Methods = new List<PayInSessionConfigMethodsItem>()
+                    {
+                        PayInSessionConfigMethodsItem.Card,
+                        PayInSessionConfigMethodsItem.Ach,
+                    },
+                    PaymentDetails = new PayInSessionPaymentDetails
+                    {
+                        TotalAmount = 25,
+                        Currency = PayInSessionPaymentDetailsCurrency.Usd,
+                    },
+                    CustomerData = new PayInSessionCustomerData
+                    {
+                        FirstName = "Jane",
+                        LastName = "Doe",
+                        CustomerNumber = "C-90010",
+                    },
+                },
+            },
+        },
+    }
+);
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**entry:** `string` 
+
+The entry name of the organization or paypoint that your API
+credentials belong to. This can differ from `entryPoint` in the
+request body, which identifies the paypoint that processes the
+payment.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**request:** `InitSessionRequest` 
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
 ## Subscription
 <details><summary><code>client.Subscription.<a href="/src/PayabliApi/Subscription/SubscriptionClient.cs">GetSubscriptionAsync</a>(subId) -> WithRawResponseTask&lt;SubscriptionQueryRecords&gt;</code></summary>
 <dl>
@@ -2591,7 +2711,7 @@ await client.Token.CreateServerSideTokenAsync(
 <dl>
 <dd>
 
-Retrieves a single subscription's details.
+Retrieves a single subscription's details. With a public API token or a temporary token, personal fields return `null`. See [API tokens](/developers/api-tokens#personal-data-and-public-or-temporary-tokens).
 </dd>
 </dl>
 </dd>
@@ -2646,6 +2766,8 @@ await client.Subscription.GetSubscriptionAsync(231);
 <dd>
 
 Updates a subscription's details.
+
+Any update that doesn't send `setPause: true` resumes a paused subscription. When you resume a subscription without `scheduleDetails` and its `NextDate` is today or earlier, Payabli moves `NextDate` forward by whole cycles until it's after today (UTC), and doesn't charge the skipped cycles. See [Resume a subscription](/guides/pay-in-developer-subscriptions-manage#resume-a-subscription) for details.
 </dd>
 </dl>
 </dd>
@@ -2950,7 +3072,7 @@ await client.Invoice.AddInvoiceAsync(
 <dl>
 <dd>
 
-Retrieves a file attached to an invoice.
+Retrieves a file attached to an invoice. A public API token or a temporary token gets HTTP `403 Forbidden` with no file. See [API tokens](/developers/api-tokens#personal-data-and-public-or-temporary-tokens).
 </dd>
 </dl>
 </dd>
@@ -3094,7 +3216,7 @@ in the `DocumentsRef.filelist` array returned by
 <dl>
 <dd>
 
-Retrieves a single invoice by ID.
+Retrieves a single invoice by ID. With a public API token or a temporary token, personal fields return `null`. See [API tokens](/developers/api-tokens#personal-data-and-public-or-temporary-tokens).
 </dd>
 </dl>
 </dd>
@@ -3803,6 +3925,8 @@ await client.PaymentLink.AddPayLinkFromInvoiceAsync(
 <dd>
 
 Generates a payment link for a bill from the bill ID. The vendor receives a secure page where they can select their preferred payment method (ACH, virtual card, or check) and complete the payment.
+
+You can't generate a payment link for a recurring bill (`mode` is `1`), because its autopay pays it. The request returns `400`.
 </dd>
 </dl>
 </dd>
@@ -3933,7 +4057,13 @@ await client.PaymentLink.AddPayLinkFromBillAsync(
 <dl>
 <dd>
 
-Deletes a payment link by ID.
+Deletes a payment link by ID. Deleting is permanent.
+
+For a vendor payment link, deleting it also removes the link from its
+bill, if the bill is still active or approved, so you can create a new
+payment link for that bill. Sending `status: Deleted` to
+`PATCH /PaymentLink/out/{paylinkId}` does the same thing. To stop a
+vendor payment link but keep it on the bill, cancel it instead.
 </dd>
 </dl>
 </dd>
@@ -4192,6 +4322,19 @@ A payment link can be sent up to 5 times in 24 hours, counted from
 the first send. Sends through the send and push endpoints share this
 limit, and only sends that go out count toward it. Further sends
 return `429 Too Many Requests` until the 24-hour window ends.
+
+For a vendor payment link:
+
+- Payabli doesn't resend a link automatically. The link is emailed
+  only when you create it with `mail2` or call this endpoint.
+  `POST /PaymentLink/push/{payLinkId}` doesn't accept vendor payment
+  links.
+- You can't send an expired link. The request fails with `Payment
+  link is expired`. Reactivate the link with a new `expirationDate`
+  through `PATCH /PaymentLink/out/{paylinkId}`, then send it.
+- If the link has no expiration date, sending it sets the link to
+  expire 30 days after the send. Sending
+  doesn't change an expiration date that's still in the future.
 </dd>
 </dl>
 </dd>
@@ -4338,6 +4481,8 @@ await client.PaymentLink.UpdatePayLinkFromIdAsync(
 <dd>
 
 Generates a vendor payment link for a specific bill lot number. This allows you to pay all bills with the same lot number for a vendor with a single payment link.
+
+The link leaves out recurring bills (`mode` is `1`), because their autopays pay them.
 </dd>
 </dl>
 </dd>
@@ -4459,6 +4604,151 @@ await client.PaymentLink.AddPayLinkFromBillLotNumberAsync(
 </dl>
 </details>
 
+<details><summary><code>client.PaymentLink.<a href="/src/PayabliApi/PaymentLink/PaymentLinkClient.cs">AddPayLinkFromBillsAsync</a>(PayLinkDataMultipleBills { ... }) -> WithRawResponseTask&lt;PayabliApiResponsePaymentLinks&gt;</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Generates one vendor payment link that pays 2 to 50 bills from the
+same vendor in one paypoint. The link amount is the sum of the bills'
+net amounts, and the vendor page lists the bills by due date.
+
+Every bill must be Active or Approved, have a net amount above 0, and
+not already be covered by another active vendor link. Recurring bills
+can't be part of a vendor link, and the vendor must be active. A bill
+whose earlier vendor link has the Expired status can be included.
+
+The request stops at the first rule a bill fails and returns HTTP
+`400`. Fewer than 2 or more than 50 distinct bill IDs, a recurring
+bill, and bills from different vendors return response code `0`. A
+bill that doesn't exist in the paypoint or isn't Active or Approved
+returns `3410`, an inactive vendor returns `3409`, and a bill already
+on another active link returns `3413`. The reason is in
+`responseData.explanation`.
+
+Payabli checks the bills again each time the link is opened or sent.
+If a bill was deleted or changed its status, amount, or vendor, moved
+to another vendor link, or became a recurring bill, both fail with
+response code `3411`. Undoing the change makes the link work again.
+Otherwise, delete the link and generate a new one.
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```csharp
+await client.PaymentLink.AddPayLinkFromBillsAsync(
+    new PayLinkDataMultipleBills
+    {
+        EntryPoint = "8cfec329267",
+        BillIds = new List<int>() { 54323, 54324 },
+        Mail2 = "jo@example.com",
+        Body = new PaymentPageRequestBodyOut
+        {
+            ContactUs = new ContactElement
+            {
+                EmailLabel = "Email",
+                Enabled = true,
+                Header = "Contact Us",
+                Order = 0,
+                PaymentIcons = true,
+                PhoneLabel = "Phone",
+            },
+            Logo = new Element { Enabled = true, Order = 0 },
+            MessageBeforePaying = new LabelElement
+            {
+                Enabled = true,
+                Label = "Please review your payment details",
+                Order = 0,
+            },
+            Notes = new NoteElement
+            {
+                Enabled = true,
+                Header = "Additional Notes",
+                Order = 0,
+                Placeholder = "Enter any additional notes here",
+                Value = "",
+            },
+            Page = new PageElement
+            {
+                Description = "Get paid securely",
+                Enabled = true,
+                Header = "Payment Page",
+                Order = 0,
+            },
+            PaymentButton = new LabelElement
+            {
+                Enabled = true,
+                Label = "Pay Now",
+                Order = 0,
+            },
+            PaymentMethods = new MethodElementOut
+            {
+                AllMethodsChecked = true,
+                AllowMultipleMethods = true,
+                DefaultMethod = "vcard",
+                Enabled = true,
+                Header = "Payment Methods",
+                Methods = new MethodsListOut
+                {
+                    Ach = true,
+                    Check = true,
+                    Vcard = true,
+                },
+                Order = 0,
+                ShowPreviewVirtualCard = true,
+            },
+            Review = new HeaderElement
+            {
+                Enabled = true,
+                Header = "Review Payment",
+                Order = 0,
+            },
+            Settings = new PagelinkSetting { Color = "#000000", Language = "en" },
+        },
+    }
+);
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**request:** `PayLinkDataMultipleBills` 
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
 <details><summary><code>client.PaymentLink.<a href="/src/PayabliApi/PaymentLink/PaymentLinkClient.cs">PatchOutPaymentLinkAsync</a>(paylinkId, PatchOutPaymentLinkRequest { ... }) -> WithRawResponseTask&lt;PayabliApiResponsePaymentLinks&gt;</code></summary>
 <dl>
 <dd>
@@ -4471,7 +4761,16 @@ await client.PaymentLink.AddPayLinkFromBillLotNumberAsync(
 <dl>
 <dd>
 
-Partially updates a Pay Out payment link's content, expiration date, and/or status. Use this to modify the payment page configuration, extend or change the expiration, or cancel a link. Updating the expiration date of an expired link reactivates it to Active status.
+Partially updates one or more of a Pay Out payment link's content, expiration date, or status. Use this to modify the payment page configuration, extend or change the expiration, or cancel a link.
+
+A link can only move between statuses as follows:
+
+- `Active` can change to `Expired`, `Canceled`, or `Deleted`.
+- `Expired` can change to `Active`, by sending a new `expirationDate`, or to `Deleted`.
+- `Canceled` can only change to `Deleted`. Canceling is permanent, and the link stays tied to its bill.
+- `Deleted` is final. Deleting removes the link from its bill, if the bill is still active or approved, the same as `DELETE /PaymentLink/{payLinkId}`.
+
+Sending a new `expirationDate` for an expired link reactivates it to `Active`, so you don't need to send `status`. Reactivation fails if the bill already has another active payment link.
 </dd>
 </dl>
 </dd>
@@ -4488,11 +4787,7 @@ Partially updates a Pay Out payment link's content, expiration date, and/or stat
 ```csharp
 await client.PaymentLink.PatchOutPaymentLinkAsync(
     "2325-XXXXXXX-90b1-4598-b6c7-44cdcbf495d7-1234",
-    new PatchOutPaymentLinkRequest
-    {
-        ExpirationDate = "2026-06-01T00:00:00Z",
-        Status = PaymentLinkStatus.Active,
-    }
+    new PatchOutPaymentLinkRequest { ExpirationDate = "2027-06-01" }
 );
 ```
 </dd>
@@ -11167,6 +11462,15 @@ await client.Businesses.CreateBusinessAsync(
         Phone = new List<string>() { "3055551212" },
         Emails = new List<string>() { "ops@example.com" },
         MerchantCatCode = "5814",
+        LegalAddress = new LegalAddress
+        {
+            AddressLine1 = "200 Sesame Blvd",
+            AddressLine2 = "Suite 150",
+            CityLocality = "New York",
+            StateProvince = "NY",
+            PostalCode = "10001",
+            Country = "US",
+        },
         PaymentMethods = new List<BusinessPaymentMethod>()
         {
             new BusinessPaymentMethod
@@ -11356,7 +11660,9 @@ await client.Businesses.DeactivateBusinessAsync(
 <dl>
 <dd>
 
-Applies a partial update to a business. Send only the fields you want to change.
+Applies a partial update to a business. Send only the fields you want
+to change. To change the business's legal address, send
+`legalAddress` with the parts you want to change.
 </dd>
 </dl>
 </dd>
@@ -11475,7 +11781,14 @@ await client.Businesses.GetBusinessUnmaskedAsync("019fed1a-3d6e-75d3-a81e-cba387
 <dl>
 <dd>
 
-Lists the addresses on a business. Each address is identified by its `businessAddressReference`.
+Returns the business's legal address and the addresses that belong to
+each of its locations (paypoints). Only locations that have their own
+addresses are listed, oldest first. The response isn't paged.
+
+To change the legal address, use
+[Update a business](/developers/api-reference/businesses/update-a-business)
+with `legalAddress`. To manage one location's addresses, use
+[Replace a paypoint's addresses](/developers/api-reference/paypoints/replace-paypoint-addresses).
 </dd>
 </dl>
 </dd>
@@ -11506,284 +11819,6 @@ await client.Businesses.ListBusinessAddressesAsync("019fed1a-3d6e-75d3-a81e-cba3
 <dd>
 
 **businessReference:** `string` — The business reference (`businessUuid`).
-    
-</dd>
-</dl>
-</dd>
-</dl>
-
-
-</dd>
-</dl>
-</details>
-
-<details><summary><code>client.Businesses.<a href="/src/PayabliApi/Businesses/BusinessesClient.cs">CreateBusinessAddressAsync</a>(businessReference, CreateBusinessAddressRequest { ... }) -> WithRawResponseTask&lt;BusinessAddressEnvelope&gt;</code></summary>
-<dl>
-<dd>
-
-#### 📝 Description
-
-<dl>
-<dd>
-
-<dl>
-<dd>
-
-Adds an address to a business. Returns the new address and its `businessAddressReference`.
-</dd>
-</dl>
-</dd>
-</dl>
-
-#### 🔌 Usage
-
-<dl>
-<dd>
-
-<dl>
-<dd>
-
-```csharp
-await client.Businesses.CreateBusinessAddressAsync(
-    "019fed1a-3d6e-75d3-a81e-cba3874b0a55",
-    new CreateBusinessAddressRequest
-    {
-        Type = AddressType.Mailing,
-        Location = BusinessAddressLocation.Warehouse,
-        AddressLine1 = "202 Warehouse Ln",
-        CityLocality = "Austin",
-        StateProvince = "TX",
-        PostalCode = "73302",
-        Country = "US",
-    }
-);
-```
-</dd>
-</dl>
-</dd>
-</dl>
-
-#### ⚙️ Parameters
-
-<dl>
-<dd>
-
-<dl>
-<dd>
-
-**businessReference:** `string` — The business reference (`businessUuid`).
-    
-</dd>
-</dl>
-
-<dl>
-<dd>
-
-**request:** `CreateBusinessAddressRequest` 
-    
-</dd>
-</dl>
-</dd>
-</dl>
-
-
-</dd>
-</dl>
-</details>
-
-<details><summary><code>client.Businesses.<a href="/src/PayabliApi/Businesses/BusinessesClient.cs">GetBusinessAddressAsync</a>(businessReference, businessAddressReference) -> WithRawResponseTask&lt;BusinessAddressEnvelope&gt;</code></summary>
-<dl>
-<dd>
-
-#### 📝 Description
-
-<dl>
-<dd>
-
-<dl>
-<dd>
-
-Retrieves a single business address by its `businessAddressReference`.
-</dd>
-</dl>
-</dd>
-</dl>
-
-#### 🔌 Usage
-
-<dl>
-<dd>
-
-<dl>
-<dd>
-
-```csharp
-await client.Businesses.GetBusinessAddressAsync(
-    "019fed1a-3d6e-75d3-a81e-cba3874b0a55",
-    "019fed1a-84a6-7043-a6c0-e8aa2d4bec36"
-);
-```
-</dd>
-</dl>
-</dd>
-</dl>
-
-#### ⚙️ Parameters
-
-<dl>
-<dd>
-
-<dl>
-<dd>
-
-**businessReference:** `string` — The business reference (`businessUuid`).
-    
-</dd>
-</dl>
-
-<dl>
-<dd>
-
-**businessAddressReference:** `string` — The business address reference.
-    
-</dd>
-</dl>
-</dd>
-</dl>
-
-
-</dd>
-</dl>
-</details>
-
-<details><summary><code>client.Businesses.<a href="/src/PayabliApi/Businesses/BusinessesClient.cs">DeleteBusinessAddressAsync</a>(businessReference, businessAddressReference) -> WithRawResponseTask&lt;BusinessAddressDeletedEnvelope&gt;</code></summary>
-<dl>
-<dd>
-
-#### 📝 Description
-
-<dl>
-<dd>
-
-<dl>
-<dd>
-
-Removes an address from a business.
-</dd>
-</dl>
-</dd>
-</dl>
-
-#### 🔌 Usage
-
-<dl>
-<dd>
-
-<dl>
-<dd>
-
-```csharp
-await client.Businesses.DeleteBusinessAddressAsync(
-    "019fed1a-3d6e-75d3-a81e-cba3874b0a55",
-    "019fed1a-67d6-768a-b4cc-29d4299e21d9"
-);
-```
-</dd>
-</dl>
-</dd>
-</dl>
-
-#### ⚙️ Parameters
-
-<dl>
-<dd>
-
-<dl>
-<dd>
-
-**businessReference:** `string` — The business reference (`businessUuid`).
-    
-</dd>
-</dl>
-
-<dl>
-<dd>
-
-**businessAddressReference:** `string` — The business address reference.
-    
-</dd>
-</dl>
-</dd>
-</dl>
-
-
-</dd>
-</dl>
-</details>
-
-<details><summary><code>client.Businesses.<a href="/src/PayabliApi/Businesses/BusinessesClient.cs">UpdateBusinessAddressAsync</a>(businessReference, businessAddressReference, UpdateBusinessAddressRequest { ... }) -> WithRawResponseTask&lt;BusinessAddressEnvelope&gt;</code></summary>
-<dl>
-<dd>
-
-#### 📝 Description
-
-<dl>
-<dd>
-
-<dl>
-<dd>
-
-Applies a partial update to a business address. Send only the fields you want to change; omitted fields are kept.
-</dd>
-</dl>
-</dd>
-</dl>
-
-#### 🔌 Usage
-
-<dl>
-<dd>
-
-<dl>
-<dd>
-
-```csharp
-await client.Businesses.UpdateBusinessAddressAsync(
-    "019fed1a-3d6e-75d3-a81e-cba3874b0a55",
-    "019fed1a-67d6-768a-b4cc-29d4299e21d9",
-    new UpdateBusinessAddressRequest { Type = AddressType.Billing }
-);
-```
-</dd>
-</dl>
-</dd>
-</dl>
-
-#### ⚙️ Parameters
-
-<dl>
-<dd>
-
-<dl>
-<dd>
-
-**businessReference:** `string` — The business reference (`businessUuid`).
-    
-</dd>
-</dl>
-
-<dl>
-<dd>
-
-**businessAddressReference:** `string` — The business address reference.
-    
-</dd>
-</dl>
-
-<dl>
-<dd>
-
-**request:** `UpdateBusinessAddressRequest` 
     
 </dd>
 </dl>
@@ -12733,6 +12768,10 @@ await client.Paypoints.ListPaypointsAsync(
 Creates a paypoint. New paypoints start in `pending`. Provide exactly
 one of `businessReference` (an existing business) or `business` (to
 create the business inline).
+
+To give the location its own addresses, such as the `physical`
+address where it operates, send `addresses`. A location without its
+own `physical` address uses the business's legal address.
 </dd>
 </dl>
 </dd>
@@ -12894,6 +12933,219 @@ await client.Paypoints.UpdatePaypointAsync(
 <dd>
 
 **request:** `UpdatePaypointRequest` 
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.Paypoints.<a href="/src/PayabliApi/Paypoints/PaypointsClient.cs">GetPaypointAddressesAsync</a>(paypointReference) -> WithRawResponseTask&lt;PaypointAddressSetEnvelope&gt;</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Returns a location's own addresses and the address Payabli uses for
+the location. `locationAddress` is the location's own complete
+`physical` address, or else the business's complete legal address.
+`locationSource` says which one it is.
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```csharp
+await client.Paypoints.GetPaypointAddressesAsync("019ff3a8-2c41-7b0e-9d52-6e1f0c84a7b3");
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**paypointReference:** `string` — The paypoint reference.
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.Paypoints.<a href="/src/PayabliApi/Paypoints/PaypointsClient.cs">ReplacePaypointAddressesAsync</a>(paypointReference, ReplacePaypointAddressesRequest { ... }) -> WithRawResponseTask&lt;PaypointAddressSetEnvelope&gt;</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Replaces all of a location's own addresses with the `addresses` you
+send. Send an empty array to remove them all. Sending the same set
+again changes nothing.
+
+A location can have from 0 to 5 addresses, with at most one of each
+type, and each address must be complete. A location can't have a
+`legal` address, because the legal address belongs to the business.
+
+Changing the location's `physical` address changes the address
+Payabli uses for the location, including on printed checks and for
+payouts. If the location's business is deactivated, the request
+returns `409`.
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```csharp
+await client.Paypoints.ReplacePaypointAddressesAsync(
+    "019ff3a8-2c41-7b0e-9d52-6e1f0c84a7b3",
+    new ReplacePaypointAddressesRequest
+    {
+        Addresses = new List<PaypointAddressRequest>()
+        {
+            new PaypointAddressRequest
+            {
+                Type = PaypointAddressType.Physical,
+                Location = BusinessAddressLocation.Retail,
+                AddressLine1 = "88 Greenwich St",
+                CityLocality = "New York",
+                StateProvince = "NY",
+                PostalCode = "10006",
+                Country = "US",
+            },
+            new PaypointAddressRequest
+            {
+                Type = PaypointAddressType.Mailing,
+                AddressLine1 = "PO Box 1234",
+                CityLocality = "New York",
+                StateProvince = "NY",
+                PostalCode = "10008",
+                Country = "US",
+            },
+        },
+    }
+);
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**paypointReference:** `string` — The paypoint reference.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**request:** `ReplacePaypointAddressesRequest` 
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.Paypoints.<a href="/src/PayabliApi/Paypoints/PaypointsClient.cs">DeletePaypointAddressesAsync</a>(paypointReference) -> WithRawResponseTask&lt;PaypointAddressSetEnvelope&gt;</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Removes all of a location's own addresses. The location then uses the
+business's legal address. If the location's business is deactivated,
+the request returns `409`.
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```csharp
+await client.Paypoints.DeletePaypointAddressesAsync("019ff3a8-2c41-7b0e-9d52-6e1f0c84a7b3");
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**paypointReference:** `string` — The paypoint reference.
     
 </dd>
 </dl>
@@ -20711,7 +20963,7 @@ Creates a ghost card, a multi-use virtual debit card issued to a vendor for recu
 
 Unlike single-use virtual cards issued as part of a payout transaction, ghost cards aren't tied to a specific payout. They're issued directly to a vendor and can be reused up to a configurable number of times within the card's spending limits.
 
-Only one active ghost card can exist per vendor per paypoint. If the vendor already has one, the request fails with error `7067`. To issue a new card to the same vendor, cancel the existing card first. Canceled and expired cards don't count toward this limit. See [Cancel ghost card](/developers/api-reference/cards/cancel-ghost-card).
+Only one ghost card can exist per vendor per paypoint. If the vendor already has an active or inactive card (a paused card is inactive), the request fails with error `7067`. To issue a new card to the same vendor, cancel the existing card first. Canceled and expired cards don't count toward this limit. See [Cancel ghost card](/developers/api-reference/cards/cancel-ghost-card).
 </dd>
 </dl>
 </dd>
@@ -20851,7 +21103,9 @@ await client.GhostCard.DeleteGhostCardAsync("gc_abc123def456");
 <dl>
 <dd>
 
-Updates the status of a virtual card (including ghost cards) under a paypoint.
+Updates the status of a virtual card or a ghost card under a paypoint. For a ghost card, use
+this endpoint to pause (`Inactive`), unpause (`Active`), or cancel (`Cancelled`) the card.
+The card must belong to the paypoint in `entry`.
 </dd>
 </dl>
 </dd>
@@ -20868,7 +21122,7 @@ Updates the status of a virtual card (including ghost cards) under a paypoint.
 ```csharp
 await client.GhostCard.UpdateCardAsync(
     "8cfec329267",
-    new UpdateCardRequestBody { CardToken = "gc_abc123def456", Status = CardStatus.Cancelled }
+    new UpdateCardRequestBody { CardToken = "gc_abc123def456", Status = CardStatus.Inactive }
 );
 ```
 </dd>
@@ -21671,7 +21925,7 @@ The transaction must meet all of the following criteria:
 
 | Value | Status | Description |
 |-------|--------|-------------|
-| `0` | Cancelled/Voided | Cancels the check transaction. Reverts associated bills to their previous state (Approved or Active), creates "Cancelled" events, and sends a `payout_transaction_voidedcancelled` notification if the notification is enabled. |
+| `0` | Cancelled/Voided | Cancels the check transaction. Reverts associated bills to their previous state (Approved or Active), creates a "Cancelled" event, or a "Cancelled - stop payment" event when Payabli places a stop payment on the check, and sends a `payout_transaction_voidedcancelled` notification if the notification is enabled. |
 | `5` | Paid | Marks the check transaction as paid. Updates associated bills to "Paid" status, creates "Paid" events, and sends a `payout_transaction_paid` notification if the notification is enabled. |
 </dd>
 </dl>
@@ -21804,7 +22058,7 @@ await client.MoneyOut.GetNextCheckNumberAsync(3040, "123-456");
 
 Reissues a payout transaction with a new payment method. This creates a new transaction linked to the original and marks the original transaction as reissued.
 
-The original transaction must be in **Processing** or **Processed** status. An ACH payout with a **Returned** status can also be reissued. The payment method in the request body is used directly. The endpoint doesn't fall back to vendor-managed payment methods.
+Whether the original transaction can be reissued depends on its payment method: an ACH payout only after it's **Returned**, a check only when **Processed**, and a virtual card only when **Processing** or **Processed** and the vendor hasn't used the card. Wire and RTP payouts can't be reissued. Check that the payout's `allowedActions` includes `reissue` before calling this endpoint. The payment method in the request body is used directly. The endpoint doesn't fall back to vendor-managed payment methods.
 
 The new transaction goes through the standard authorize-and-capture flow automatically. Both the original and new transactions are linked through their event histories for audit purposes.
 
@@ -22264,7 +22518,7 @@ await client.PayoutSubscription.CreatePayoutSubscriptionAsync(
 <dl>
 <dd>
 
-Retrieves a single payout subscription's details. See [Manage payout subscriptions](/guides/pay-out-developer-payout-subscriptions-manage) for more information.
+Retrieves a single payout subscription's details. See [Manage payout subscriptions](/guides/pay-out-developer-payout-subscriptions-manage) for more information. With a public API token or a temporary token, personal fields return `null`. See [API tokens](/developers/api-tokens#personal-data-and-public-or-temporary-tokens).
 </dd>
 </dl>
 </dd>

@@ -27,7 +27,7 @@ public record PayoutRequest
     public bool? AllowDuplicatedBills { get; set; }
 
     /// <summary>
-    /// When `true`, Payabli updates the vendor's stored default payment method to the method used in this payout.
+    /// When `true`, Payabli sets the vendor's preferred payment method (`PaymentMethod`) to the method used in this payout. It doesn't change the vendor's default stored method.
     /// </summary>
     [JsonIgnore]
     public bool? UpdateVendorPaymentMethod { get; set; }

@@ -73,8 +73,9 @@ public record BillOutData : IJsonOnDeserialized
     public DateOnly? DueDate { get; set; }
 
     /// <summary>
-    /// End date for scheduled bills. Applied only in `Mode` = 1. Accepted
-    /// formats: YYYY-MM-DD, MM/DD/YYYY.
+    /// End date for recurring bills. Applied only when `mode` is `1`. When
+    /// it's not sent, the end date is 20 years after the day the bill is
+    /// created. Accepted formats: YYYY-MM-DD, MM/DD/YYYY.
     /// </summary>
     [JsonPropertyName("endDate")]
     public DateOnly? EndDate { get; set; }
@@ -89,7 +90,9 @@ public record BillOutData : IJsonOnDeserialized
     public string? LotNumber { get; set; }
 
     /// <summary>
-    /// Bill mode: value `0` for one-time bills, `1` for scheduled bills.
+    /// Bill mode: value `0` for one-time bills, `1` for recurring bills. A
+    /// recurring bill is paid by an autopay that Payabli creates with the
+    /// bill. See [Recurring bills](/guides/pay-out-autopays-overview#recurring-bills).
     /// </summary>
     [JsonPropertyName("mode")]
     public int? Mode { get; set; }

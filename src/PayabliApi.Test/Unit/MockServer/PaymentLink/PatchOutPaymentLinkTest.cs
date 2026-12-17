@@ -14,8 +14,7 @@ public class PatchOutPaymentLinkTest : BaseMockServerTest
     {
         const string requestJson = """
             {
-              "expirationDate": "2026-06-01T00:00:00Z",
-              "status": "Active"
+              "expirationDate": "2027-06-01"
             }
             """;
 
@@ -47,11 +46,7 @@ public class PatchOutPaymentLinkTest : BaseMockServerTest
 
         var response = await Client.PaymentLink.PatchOutPaymentLinkAsync(
             "2325-XXXXXXX-90b1-4598-b6c7-44cdcbf495d7-1234",
-            new PatchOutPaymentLinkRequest
-            {
-                ExpirationDate = "2026-06-01T00:00:00Z",
-                Status = PaymentLinkStatus.Active,
-            }
+            new PatchOutPaymentLinkRequest { ExpirationDate = "2027-06-01" }
         );
         JsonAssert.AreEqual(response, mockResponse);
     }

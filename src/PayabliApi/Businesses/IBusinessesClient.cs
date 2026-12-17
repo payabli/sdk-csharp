@@ -44,7 +44,9 @@ public partial interface IBusinessesClient
     );
 
     /// <summary>
-    /// Applies a partial update to a business. Send only the fields you want to change.
+    /// Applies a partial update to a business. Send only the fields you want
+    /// to change. To change the business's legal address, send
+    /// `legalAddress` with the parts you want to change.
     /// </summary>
     WithRawResponseTask<BusinessUpdatedEnvelope> UpdateBusinessAsync(
         string businessReference,
@@ -63,51 +65,17 @@ public partial interface IBusinessesClient
     );
 
     /// <summary>
-    /// Lists the addresses on a business. Each address is identified by its `businessAddressReference`.
+    /// Returns the business's legal address and the addresses that belong to
+    /// each of its locations (paypoints). Only locations that have their own
+    /// addresses are listed, oldest first. The response isn't paged.
+    ///
+    /// To change the legal address, use
+    /// [Update a business](/developers/api-reference/businesses/update-a-business)
+    /// with `legalAddress`. To manage one location's addresses, use
+    /// [Replace a paypoint's addresses](/developers/api-reference/paypoints/replace-paypoint-addresses).
     /// </summary>
     WithRawResponseTask<BusinessAddressListEnvelope> ListBusinessAddressesAsync(
         string businessReference,
-        RequestOptions? options = null,
-        CancellationToken cancellationToken = default
-    );
-
-    /// <summary>
-    /// Adds an address to a business. Returns the new address and its `businessAddressReference`.
-    /// </summary>
-    WithRawResponseTask<BusinessAddressEnvelope> CreateBusinessAddressAsync(
-        string businessReference,
-        CreateBusinessAddressRequest request,
-        RequestOptions? options = null,
-        CancellationToken cancellationToken = default
-    );
-
-    /// <summary>
-    /// Retrieves a single business address by its `businessAddressReference`.
-    /// </summary>
-    WithRawResponseTask<BusinessAddressEnvelope> GetBusinessAddressAsync(
-        string businessReference,
-        string businessAddressReference,
-        RequestOptions? options = null,
-        CancellationToken cancellationToken = default
-    );
-
-    /// <summary>
-    /// Removes an address from a business.
-    /// </summary>
-    WithRawResponseTask<BusinessAddressDeletedEnvelope> DeleteBusinessAddressAsync(
-        string businessReference,
-        string businessAddressReference,
-        RequestOptions? options = null,
-        CancellationToken cancellationToken = default
-    );
-
-    /// <summary>
-    /// Applies a partial update to a business address. Send only the fields you want to change; omitted fields are kept.
-    /// </summary>
-    WithRawResponseTask<BusinessAddressEnvelope> UpdateBusinessAddressAsync(
-        string businessReference,
-        string businessAddressReference,
-        UpdateBusinessAddressRequest request,
         RequestOptions? options = null,
         CancellationToken cancellationToken = default
     );

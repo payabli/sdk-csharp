@@ -37,7 +37,17 @@ public class GetBusinessTest : BaseMockServerTest
                 "emails": [
                   "ops@example.com"
                 ],
-                "addressDetails": [],
+                "legalAddress": {
+                  "businessAddressReference": "019fed1a-84a6-7043-a6c0-e8aa2d4bec36",
+                  "type": "legal",
+                  "location": "office",
+                  "addressLine1": "200 Sesame Blvd",
+                  "addressLine2": "Suite 150",
+                  "cityLocality": "New York",
+                  "stateProvince": "NY",
+                  "postalCode": "10001",
+                  "country": "US"
+                },
                 "paymentMethods": [
                   {
                     "type": "bank_account",
