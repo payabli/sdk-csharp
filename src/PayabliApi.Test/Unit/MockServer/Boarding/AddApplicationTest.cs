@@ -621,8 +621,7 @@ public class AddApplicationTest : BaseMockServerTest
                   "allowChecks": true,
                   "allowVCard": true,
                   "processing_region": "US",
-                  "processor": "tsys",
-                  "issuerNetworkSettingsId": "12345678901234"
+                  "processor": "tsys"
                 }
               },
               "annualRevenue": 750000,
@@ -799,7 +798,6 @@ public class AddApplicationTest : BaseMockServerTest
                         AllowVCard = true,
                         ProcessingRegion = OdpSetupProcessingRegion.Us,
                         Processor = "tsys",
-                        IssuerNetworkSettingsId = "12345678901234",
                     },
                 },
                 AnnualRevenue = 750000,

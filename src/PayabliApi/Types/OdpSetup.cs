@@ -41,12 +41,6 @@ public record OdpSetup : IJsonOnDeserialized
     [JsonPropertyName("processor")]
     public string? Processor { get; set; }
 
-    /// <summary>
-    /// Reference ID for the program enabled for ODP issuance
-    /// </summary>
-    [JsonPropertyName("issuerNetworkSettingsId")]
-    public string? IssuerNetworkSettingsId { get; set; }
-
     [JsonIgnore]
     public ReadOnlyAdditionalProperties AdditionalProperties { get; private set; } = new();
 

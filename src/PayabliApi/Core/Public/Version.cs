@@ -3,5 +3,5 @@ namespace PayabliApi;
 [Serializable]
 internal class Version
 {
-    public const string Current = "1.1.24";
+    public const string Current = "1.1.25";
 }

@@ -114,7 +114,7 @@ public partial class BillingClient : IBillingClient
                         );
                     case 401:
                         throw new UnauthorizedError(
-                            JsonUtils.Deserialize<object>(responseBody),
+                            JsonUtils.Deserialize<UnauthorizedErrorBody>(responseBody),
                             rawResponse: new PayabliApi.RawResponse()
                             {
                                 StatusCode = response.Raw.StatusCode,
@@ -265,7 +265,7 @@ public partial class BillingClient : IBillingClient
                         );
                     case 401:
                         throw new UnauthorizedError(
-                            JsonUtils.Deserialize<object>(responseBody),
+                            JsonUtils.Deserialize<UnauthorizedErrorBody>(responseBody),
                             rawResponse: new PayabliApi.RawResponse()
                             {
                                 StatusCode = response.Raw.StatusCode,

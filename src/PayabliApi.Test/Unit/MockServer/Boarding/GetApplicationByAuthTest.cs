@@ -162,8 +162,7 @@ public class GetApplicationByAuthTest : BaseMockServerTest
                   "allowChecks": true,
                   "allowVCard": true,
                   "processing_region": "US",
-                  "processor": "tysys",
-                  "issuerNetworkSettingsId": "12345678901234"
+                  "processor": "tysys"
                 }
               },
               "signer": {
